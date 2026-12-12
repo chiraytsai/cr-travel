@@ -248,7 +248,8 @@ function todayJapan(){
 }
 function dayDiff(a,b){return Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000);}
 function showView(view){
-  ['home','itinerary','tools','checklist','info'].forEach(function(v){
+  document.getElementById('site-update-open').hidden=view!=='home';document.getElementById('masthead-tag').hidden=view==='home';
+  ['home','itinerary','tools','shopping','info'].forEach(function(v){
     const selected=v===view;
     const section=document.getElementById('view-'+v);
     section.hidden=!selected;
@@ -276,6 +277,8 @@ function renderHome(){
   if(diff>0){status.textContent='出發倒數';count.textContent=diff+' 天後出發';}
   else if(tripIndex>=0&&tripIndex<5){idx=tripIndex;status.textContent='旅程第 '+(idx+1)+' 天';count.textContent=DAYS[idx].label;}
   else{idx=4;status.textContent='旅程已結束';count.textContent='保留旅遊回憶';}
+  document.getElementById('today-journey').hidden=diff>0;
+  if(diff>0)return;
   document.getElementById('today-heading').textContent=diff>0?'出發前提醒':(tripIndex<5&&tripIndex>=0?'今天的旅程':'旅程回顧');
   document.getElementById('japan-clock').textContent='日本日期 '+today.slice(5).replace('-','/');
   const root=document.getElementById('today-card');
@@ -300,7 +303,7 @@ function renderItinerary(){
   });
   const day=DAYS[activeDay],banner=el('div','day-banner');
   banner.append(el('span','kicker','DAY '+(activeDay+1)+' · '+day.date),el('h2','',day.label),el('p','',day.subtitle));
-  document.getElementById('day-overview').replaceChildren(banner);
+  document.getElementById('day-overview').replaceChildren(dayWeather(activeDay),banner,dayRoute(day));
   const list=document.getElementById('stop-list');
   list.replaceChildren();
   day.stops.forEach(function(stop){
@@ -339,6 +342,7 @@ function updateFx(){
   const amount=Number(document.getElementById('fx-amount').value),rate=rateNumber();
   const isJpy=document.getElementById('currency-direction').value==='jpy';
   document.getElementById('fx-output-label').textContent=isJpy?'預估台幣':'預估日圓';
+  updateShop();
   document.getElementById('fx-output').textContent=(!rate||!Number.isFinite(amount)||amount<0)?'—':(isJpy?'NT$ ':'¥ ')+fmt(isJpy?amount*rate:amount/rate);
 }
 async function fetchRate(){
@@ -401,30 +405,68 @@ function updateClocks(){
   });
 }
 updateClocks();
-setInterval(updateClocks,30000);
+setInterval(()=>{updateClocks();renderHome();},30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)updateClocks();});
-document.getElementById('check-form').addEventListener('submit',function(event){
-  event.preventDefault();const input=document.getElementById('check-name'),name=input.value.trim();if(!name)return;
-  const old=state.checks.slice();
-  state.checks.push({id:Date.now(),text:name,done:false});
-  if(!persist()){state.checks=old;alert('無法保存待辦事項。');return;}
-  input.value='';renderChecks();
-});
-function renderChecks(){
-  const root=document.getElementById('check-list');root.replaceChildren();
-  const count=state.checks.filter(function(item){return item.done;}).length;
-  document.getElementById('check-progress').textContent=count+' / '+state.checks.length+' 已完成';
-  document.getElementById('progress-bar').style.width=(state.checks.length?count/state.checks.length*100:0)+'%';
-  const sorted=state.checks.slice().sort(function(a,b){return Number(a.done)-Number(b.done);});
-  sorted.forEach(function(item){
-    const row=el('div','check-row'+(item.done?' done':'')),check=el('input');
-    check.type='checkbox';check.checked=item.done;check.id='check-'+item.id;
-    check.addEventListener('change',function(){item.done=check.checked;persist();renderChecks();});
-    const label=el('label','',item.text);label.htmlFor=check.id;
-    const del=el('button','','×');del.type='button';del.setAttribute('aria-label','刪除 '+item.text);
-    del.addEventListener('click',function(){state.checks=state.checks.filter(function(x){return x.id!==item.id;});persist();renderChecks();});
-    row.append(check,label,del);root.append(row);
-  });
-}
 if(state.rate){document.getElementById('fx-rate').value=Number(state.rate).toFixed(6);setFxStatus('上次儲存匯率 · '+(state.rateDate||'日期不明'));}
-renderHome();renderItinerary();renderChecks();updateFx();fetchRate();
+
+
+// 北海道 V1.4：沿用美西的資訊架構，不建立購物紀錄或消費統計。
+const $=id=>document.getElementById(id);
+const WEATHER={
+  cts:['新千歲機場','新千歳空港'],nob:['登別','登別'],hak:['函館','函館'],onuma:['大沼','大沼公園 七飯町'],toya:['洞爺湖','洞爺湖'],otaru:['小樽','小樽'],sapporo:['札幌','札幌']
+};
+const WEATHER_DAYS=[['cts','nob'],['nob','hak'],['hak','onuma','toya'],['toya','otaru','sapporo'],['sapporo','cts']];
+function ext(label,url,cls='outline-link'){const a=el('a',cls,label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function weatherURL(key){return 'https://www.google.com/search?q='+encodeURIComponent(WEATHER[key][1]+' 天気');}
+function dayWeather(i){const box=el('div','card day-weather');box.append(el('span','card-eyebrow','DAILY WEATHER'),el('h2','','當日沿途天氣'));const list=el('div','weather-grid');for(const key of WEATHER_DAYS[i]){const a=ext('',''+weatherURL(key),'');a.append(el('strong','',WEATHER[key][0]),el('span','','天氣／降雪 ↗'));list.append(a);}box.append(list,el('p','fineprint',DAYS[i].date+'｜外部最新預報，非保證當日實況。'),ext('日本氣象廳北海道預報 ↗','https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&contents=forecast'));return box;}
+function renderWeatherOverview(){const root=$('weather-overview-list');root.replaceChildren();const groups=new Map();WEATHER_DAYS.forEach((keys,i)=>keys.forEach(k=>{if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);}));
+ for(const [key,days] of groups){const row=el('div','weather-overview-row'),name=el('div','weather-overview-name');name.append(el('strong','',WEATHER[key][0]),el('small','',days.map(i=>'D'+(i+1)+' '+DAYS[i].date.slice(5).replace('-','/')).join(' ・ ')));row.append(name,ext('天氣查詢 ↗',weatherURL(key)));root.append(row);}}
+function dayRoute(day){const box=el('div','card compact-route');box.append(el('h2','','當日路線'));const list=el('ol','route-list');day.stops.forEach(stop=>{const li=el('li','route-stop');li.append(el('strong','',stop.name));if(stop.status!=='安排')li.append(el('small','route-note',stop.status));list.append(li);});box.append(list,el('p','fineprint','依旅行社原始順序；遊覽車實際路程及時間尚未取得可靠資料，冬季路況與集合時間依領隊通知。'));return box;}
+const SHOPPING=[
+ ['D2｜12/23','金森紅磚倉庫群','行程景點','函館港區紀念品、玻璃工藝與地方甜點。','金森赤レンガ倉庫 函館','https://hakodate-kanemori.com/en'],
+ ['D3｜12/24','函館朝市','行程景點','海鮮、昆布與地方食品；購買生鮮或冷藏商品前確認保存及入境規範。','函館朝市','https://www.hakodate.travel/cht/sightseeing-spots/food-and-drink/hakodate-morning-market/'],
+ ['D4｜12/25','團體免稅店','原訂購物站','店名及地址未定；比較含稅價格、退稅資格與退款方式。','',''],
+ ['D4｜12/25','小樽音樂盒堂','行程景點','音樂盒、工藝品；留意包裝與易碎品。','小樽オルゴール堂 本館','https://www.visit-hokkaido.jp/en/spot/detail_10110.html'],
+ ['D4｜12/25','北一硝子館','行程景點','玻璃器皿、工藝品；確認運送及包裝。','北一硝子 三号館 小樽','https://www.visit-hokkaido.jp/en/spot/detail_10037.html'],
+ ['D4｜12/25','小樽甜點巡禮','行程景點','北菓樓泡芙、六花亭、LeTAO；冷藏甜點須留意保存時間。','ルタオ本店 小樽','https://www.letao.jp/shop/letao.php'],
+ ['D4｜12/25','札幌狸小路商店街','自由活動參考','藥妝以一般日用品及化妝品為主，另有服飾、伴手禮與餐飲。須配合集合。','狸小路商店街 札幌','https://visit.sapporo.travel/discover/city/tanuki-koji-shopping-street/'],
+ ['D5｜12/26','新千歲機場商店','自由活動參考','北海道點心與紀念品；先辦理報到、安檢及退稅確認，依可用時間及航廈選購。','新千歳空港','https://www.hokkaido-airports.com/zh-CHT/new-chitose/spend/shop/buy/?category=souvenir']
+];
+function renderShopping(){const root=$('shopping-list');root.replaceChildren();for(const [day,name,kind,desc,map,url] of SHOPPING){const card=el('article','card shopping-item');card.append(el('span','card-eyebrow',day),el('h2','',name),el('span','tag'+(kind.includes('自由')?' free':''),kind),el('p','',desc));const links=el('div','shopping-links');if(map)links.append(ext('Google Maps 地點 ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map+' 北海道 日本')));if(url)links.append(ext('官方店鋪／觀光資訊 ↗',url));card.append(links);root.append(card);}}
+function numeric(id){const v=$(id).value.trim();return v===''?NaN:Number(v);}
+function shopCalc(price,first,extra,tax,included,rate){if(![price,first,extra,tax,rate].every(Number.isFinite)||price<0||first<0||first>100||extra<0||extra>100||![8,10].includes(tax)||rate<=0)return null;const discounted=price*(1-first/100)*(1-extra/100),net=included?discounted/(1+tax/100):discounted,gross=Math.round(included?discounted:net*(1+tax/100)),netYen=Math.round(net),taxYen=gross-netYen;return {gross,net:netYen,tax:taxYen,totalTwd:Math.round(gross*rate),taxTwd:Math.round(taxYen*rate),netTwd:Math.round(netYen*rate),off:(1-(1-first/100)*(1-extra/100))*100};}
+function updateShop(){const v=shopCalc(numeric('shop-price'),numeric('shop-first'),numeric('shop-extra'),numeric('shop-tax'),$('shop-taxmode').value==='included',rateNumber());if(!v){$('shop-total').textContent='—';$('shop-detail').textContent='請輸入有效金額、折扣及匯率';$('shop-refund').textContent='—';$('shop-refund-net').textContent='—';return;}$('shop-total').textContent='NT$'+fmt(v.totalTwd);$('shop-detail').textContent='折後未稅 NT$'+fmt(v.netTwd)+'｜消費稅 NT$'+fmt(v.taxTwd)+'｜實際折扣 '+v.off.toFixed(1)+'% OFF';$('shop-refund').textContent='理論可退稅額 NT$'+fmt(v.taxTwd);$('shop-refund-net').textContent='退款後理論淨額 NT$'+fmt(v.netTwd)+(v.net<5000?'（此筆未稅未滿 ¥5,000，須符合店家合計條件）':'（仍須符合其他退稅條件）');}
+['shop-price','shop-first','shop-extra','shop-tax','shop-taxmode'].forEach(id=>$(id).addEventListener('input',updateShop));
+if(todayJapan()>=DAYS[0].date&&todayJapan()<=DAYS[4].date)activeDay=dayDiff(todayJapan(),DAYS[0].date);
+renderHome();renderItinerary();renderShopping();renderWeatherOverview();updateFx();fetchRate();
+
+const SITE_VERSION='V1.4';
+const SITE_CACHE='cr-travel:offline:v140';
+const SITE_SCOPE=new URL('./',location.href).href;
+const SITE_FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md"];
+let updateBusy=false;
+function deadline(p,ms,message){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms);})]).finally(()=>clearTimeout(timer));}
+function cacheStatus(text){$('site-cache-status').textContent=text;$('offline-status').textContent=text;$('home-offline').textContent=text;}
+function updateMessage(text){$('site-update-message').textContent=text;}
+async function siteRegistration(){const sw=navigator.serviceWorker;let reg=await sw.getRegistration(SITE_SCOPE);if(reg?.scope!==SITE_SCOPE)reg=null;if(!reg){reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});}if(reg.scope!==SITE_SCOPE)throw Error('網站離線範圍不符');return reg;}
+function supportedOffline(){return 'serviceWorker' in navigator&&'caches' in window;}
+async function inspectOffline(){if(!supportedOffline()){cacheStatus('此瀏覽器不支援離線快取');return false;}try{if(!await caches.has(SITE_CACHE)){cacheStatus('離線資料尚未完成');return false;}const cache=await caches.open(SITE_CACHE);const found=await Promise.all(SITE_FILES.map(p=>cache.match(new URL(p,SITE_SCOPE).href)));const complete=found.every(Boolean);cacheStatus(complete?'離線快取完成':'離線資料未完整');return complete;}catch{cacheStatus('無法檢查離線資料');return false;}}
+function waitInstalled(worker){if(!worker)return Promise.resolve();return deadline(new Promise((resolve,reject)=>{const done=()=>{if(['installed','activating','activated'].includes(worker.state)){worker.removeEventListener('statechange',done);resolve();}else if(worker.state==='redundant'){worker.removeEventListener('statechange',done);reject(Error('新版下載失敗'));}};worker.addEventListener('statechange',done);done();}),45000,'下載尚未完成，請保持連網再檢查');}
+function workerRequest(worker,type){if(!worker)return Promise.reject(Error('離線服務尚未啟用'));let channel;return deadline(new Promise((resolve,reject)=>{channel=new MessageChannel();channel.port1.onmessage=e=>{const data=e.data||{};data.ok?resolve(data):reject(Error(data.error||'離線更新失敗'));};worker.postMessage({type},[channel.port2]);}),45000,'離線服務未回應，請重新開啟網站再試').finally(()=>channel?.port1.close());}
+async function activateWaiting(reg){if(!reg.waiting)return false;const waiting=reg.waiting;updateMessage('新版已下載，正在啟用…');const changed=new Promise((resolve)=>{const cb=()=>{if(navigator.serviceWorker.controller){navigator.serviceWorker.removeEventListener('controllerchange',cb);resolve();}};navigator.serviceWorker.addEventListener('controllerchange',cb);});waiting.postMessage({type:'ACTIVATE_UPDATE'});await deadline(changed,15000,'新版已下載，請關閉本站所有頁籤後重新開啟');location.reload();return true;}
+async function manageUpdate(rebuild){if(updateBusy)return;if(!navigator.onLine){updateMessage('目前離線，請連網後再操作。');return;}if(!supportedOffline()){updateMessage('此瀏覽器不支援離線更新。');return;}if(rebuild&&!confirm('重新下載北海道網站的離線資料？已保存的清單、匯率及其他網站資料不會刪除。'))return;
+ updateBusy=true;$('site-check-update').disabled=true;$('site-rebuild-cache').disabled=true;
+ try{const reg=await siteRegistration();updateMessage('正在檢查網站版本…');await deadline(reg.update(),20000,'無法完成版本檢查，請稍後再試');if(reg.installing)await waitInstalled(reg.installing);if(await activateWaiting(reg))return;
+ const active=reg.active||navigator.serviceWorker.controller;if(!active)throw Error('離線服務尚未啟用，請重新開啟網站');
+ const info=await workerRequest(active,'GET_VERSION');if(info.version!==SITE_VERSION){updateMessage('新版已啟用，重新載入網站…');location.reload();return;}
+ if(rebuild){updateMessage('正在重新下載本站資料…');await workerRequest(active,'REBUILD_OFFLINE');}
+ let ready=await inspectOffline();if(!ready&&!rebuild){updateMessage('目前版本離線資料不完整，正在補齊…');await workerRequest(active,'REBUILD_OFFLINE');ready=await inspectOffline();}
+ updateMessage(ready?(rebuild?'重新下載完成；行前清單與匯率已保留。':'目前已是最新版本，離線資料完整。'):'離線資料未完整，請保持連網再試。');
+ }catch(e){updateMessage((e.message||'更新未完成')+'。不會清除行前清單或匯率。');await inspectOffline();}finally{updateBusy=false;$('site-check-update').disabled=false;$('site-rebuild-cache').disabled=false;}
+}
+$('site-current-version').textContent=SITE_VERSION;$('site-version-label').textContent=SITE_VERSION;
+$('site-update-open').addEventListener('click',()=>{$('site-update-dialog').showModal();inspectOffline();});
+$('site-check-update').addEventListener('click',()=>manageUpdate(false));
+$('site-rebuild-cache').addEventListener('click',()=>manageUpdate(true));
+async function offlineReady(){if(!supportedOffline()){cacheStatus('此瀏覽器不支援離線快取');return;}try{const reg=await siteRegistration();await inspectOffline();const observe=w=>{if(w)w.addEventListener('statechange',()=>{inspectOffline();if(w.state==='installed'&&reg.waiting&&!updateBusy)updateMessage('有新版本待啟用，請點選「檢查並更新網站」。');});};observe(reg.installing);reg.addEventListener('updatefound',()=>observe(reg.installing));navigator.serviceWorker.addEventListener('controllerchange',()=>inspectOffline());if(navigator.onLine){reg.update().catch(()=>{});} }catch{await inspectOffline();}}
+offlineReady();

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf6ef">
   <meta name="description" content="2026 北海道家庭白色聖誕之旅｜五福旅遊 12/22–12/26">
@@ -13,7 +13,7 @@
   <div class="app-shell">
     <header class="masthead">
       <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>HOKKAIDO <strong>2026</strong></span></div>
-      <span class="top-pill">白色聖誕・溫暖旅程</span>
+      <span id="masthead-tag" class="top-pill" hidden>白色聖誕・溫暖旅程</span><button id="site-update-open" class="version-button" type="button" aria-haspopup="dialog" aria-label="網站版本及離線更新">↻ <span id="site-version-label">V1.4</span></button>
     </header>
 
     <main id="main">
@@ -50,16 +50,17 @@
           <article class="stat"><span class="stat-label">去程航班</span><strong>IT260</strong><small>12/22　08:00 高雄起飛</small></article>
         </div>
 
-        <div class="section-heading"><div><span class="kicker">TODAY'S GUIDE</span><h2 id="today-heading">出發前提醒</h2></div><span class="subtle" id="japan-clock"></span></div>
-        <div class="card" id="today-card"></div>
+        <p id="home-offline" class="fineprint" role="status">正在檢查離線快取…</p><div id="today-journey" hidden><div class="section-heading"><div><span class="kicker">TODAY'S GUIDE</span><h2 id="today-heading">今日行程</h2></div><span class="subtle" id="japan-clock"></span></div><div class="card" id="today-card"></div></div>
 
         <div class="section-heading"><div><span class="kicker">SHORTCUTS</span><h2>常用工具</h2></div></div>
         <div class="shortcut-grid">
-          <button class="shortcut" type="button" data-goto="tools"><span class="shortcut-icon">¥</span><strong>日圓換算</strong><small>雙向換匯與參考匯率</small></button>
-          <button class="shortcut" type="button" data-goto="tools" data-tool="translate-card"><span class="shortcut-icon">あ</span><strong>中日翻譯</strong><small>翻譯及常用日語</small></button>
-          <button class="shortcut" type="button" data-goto="itinerary"><span class="shortcut-icon">⌖</span><strong>五天行程</strong><small>景點故事與導航</small></button>
-          <button class="shortcut" type="button" data-goto="checklist"><span class="shortcut-icon">✓</span><strong>行前清單</strong><small>行李與重要待辦</small></button>
-        </div>
+<button class="shortcut" type="button" data-goto="itinerary"><span class="shortcut-icon">⌖</span><strong>五天行程</strong><small>每日路線與景點</small></button>
+<button class="shortcut" type="button" data-goto="tools" data-tool="currency-card"><span class="shortcut-icon">¥</span><strong>日圓・台幣</strong><small>雙向換算</small></button>
+<button class="shortcut" type="button" data-goto="tools" data-tool="discount-card"><span class="shortcut-icon">%</span><strong>購物折扣試算</strong><small>含稅、退稅與台幣</small></button>
+<button class="shortcut" type="button" data-goto="tools" data-tool="time-card"><span class="shortcut-icon">◷</span><strong>台灣與日本時間</strong><small>兩地時區對照</small></button>
+<button class="shortcut" type="button" data-goto="tools" data-tool="translate-card"><span class="shortcut-icon">あ</span><strong>中日翻譯</strong><small>翻譯及常用日語</small></button>
+<button class="shortcut" type="button" data-goto="info" data-tool="weather-overview"><span class="shortcut-icon">❄</span><strong>各地天氣</strong><small>沿途城市總覽</small></button>
+</div>
         <p class="notice note-warn">提醒：函館聖誕活動、洞爺湖燈光隧道及札幌聖誕市集為「時間許可自由前往」，不是旅行社保證參觀的景點。</p>
       </section>
 
@@ -85,7 +86,20 @@
           <div class="conversion"><small id="fx-output-label">預估新台幣</small><strong id="fx-output">—</strong><span id="fx-status" role="status" aria-live="polite">讀取參考匯率中…</span></div>
           <p class="fineprint">匯率由 Frankfurter 提供，屬參考中間價，非銀行或信用卡實際成交價。無網路時可自行輸入匯率。</p>
         </section>
-        <section class="card tool-card" aria-labelledby="translation-heading" id="translate-card">
+        <section class="card tool-card" id="discount-card" aria-labelledby="discount-heading"><div class="card-top"><div><span class="card-eyebrow">SHOPPING CALCULATOR</span><h2 id="discount-heading">折扣・消費稅・退稅試算</h2></div><span class="section-emoji">%</span></div>
+<label class="field-label" for="shop-price">商品標價（日圓）</label><input id="shop-price" type="number" min="0" inputmode="decimal" value="11000">
+<div class="two-fields"><div><label class="field-label" for="shop-taxmode">標價類型</label><select id="shop-taxmode"><option value="included">税込（已含稅）</option><option value="excluded">税抜（未稅）</option></select></div><div><label class="field-label" for="shop-tax">消費稅</label><select id="shop-tax"><option value="10">10% 一般商品／內用</option><option value="8">8% 適用減稅食品</option></select></div></div>
+<div class="two-fields"><div><label class="field-label" for="shop-first">商品原有折扣 % OFF</label><input id="shop-first" type="number" min="0" max="100" value="0" inputmode="decimal"></div><div><label class="field-label" for="shop-extra">額外折扣 % OFF</label><input id="shop-extra" type="number" min="0" max="100" value="0" inputmode="decimal"></div></div>
+<p class="fineprint">額外優惠若無填 0。折扣依序相乘；例如 40% OFF 再 20% OFF，實際 52% OFF。匯率共用上方日圓換算。</p>
+<div class="conversion"><small>折扣後含稅結帳金額（新台幣）</small><strong id="shop-total">—</strong><span id="shop-detail">—</span></div>
+<div class="refund-box"><strong>符合退稅資格時的理論估算</strong><p id="shop-refund">—</p><p id="shop-refund-net">—</p></div>
+<p class="fineprint">2026/11/1 起日本改採退款制：購物先付含稅全額，出境時經海關確認後，由店家按登記方式退還稅額。同店同日未稅合計達 5,000 日圓等條件才可能適用，實際以店家、商品資格、收據及海關確認為準。試算不保證退稅，不含退款／刷卡費；若標價已優惠，請勿重複折扣。食品減稅不適用餐廳內用。</p><a class="outline-link" href="https://www.customs.go.jp/kaigairyoko/taxrefund.htm" target="_blank" rel="noopener noreferrer">日本海關退稅新制 ↗</a><a class="outline-link" href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm" target="_blank" rel="noopener noreferrer">日本國稅廳消費稅率 ↗</a></section>
+<section class="card tool-card" id="time-card" aria-labelledby="time-heading">
+          <div class="card-top"><div><span class="card-eyebrow">TIME ZONES</span><h2 id="time-heading">日本・台灣時間</h2></div><span class="section-emoji" aria-hidden="true">◷</span></div>
+          <div class="time-grid"><div><small>日本 JST</small><strong id="time-jp">--:--</strong><span id="date-jp">--</span></div><div><small>台灣 TST</small><strong id="time-tw">--:--</strong><span id="date-tw">--</span></div></div>
+          <p class="fineprint">日本時間比台灣快 1 小時。時間依手機時鐘計算，若裝置時間錯誤，顯示也會受影響。</p>
+        </section>
+<section class="card tool-card" aria-labelledby="translation-heading" id="translate-card">
           <div class="card-top"><div><span class="card-eyebrow">LANGUAGE ASSISTANCE</span><h2 id="translation-heading">中日翻譯</h2></div><span class="section-emoji" aria-hidden="true">あ</span></div>
           <p class="tool-description">開啟 Google 翻譯，使用中文或日文輸入。語音、相機等功能以使用裝置與翻譯服務支援狀況為準。</p>
           <div class="tool-action-grid">
@@ -103,30 +117,16 @@
           </div>
           <p class="fineprint">常用日語已內建於本站；無網路時只要頁面仍可開啟，就能顯示這些句子。</p>
         </section>
-        <section class="card tool-card" aria-labelledby="weather-heading">
-          <div class="card-top"><div><span class="card-eyebrow">HOKKAIDO FORECAST</span><h2 id="weather-heading">北海道天氣</h2></div><span class="section-emoji" aria-hidden="true">❄</span></div>
-          <p class="tool-description">依行程快速查詢各城市的最新天氣與降雪資訊。以下為外部查詢連結，不顯示未經取得的即時氣溫。</p>
-          <div class="weather-grid">
-            <a href="https://www.google.com/search?q=%E7%99%BB%E5%88%A5+%E5%A4%A9%E6%B0%A3" target="_blank" rel="noopener noreferrer"><strong>12/22 · 登別</strong><span>查看天氣 ↗</span></a>
-            <a href="https://www.google.com/search?q=%E5%87%BD%E9%A4%A8+%E5%A4%A9%E6%B0%A3" target="_blank" rel="noopener noreferrer"><strong>12/23 · 函館</strong><span>查看天氣 ↗</span></a>
-            <a href="https://www.google.com/search?q=%E6%B4%9E%E7%88%BA%E6%B9%96+%E5%A4%A9%E6%B0%A3" target="_blank" rel="noopener noreferrer"><strong>12/24 · 洞爺湖</strong><span>查看天氣 ↗</span></a>
-            <a href="https://www.google.com/search?q=%E5%B0%8F%E6%A8%BD+%E5%A4%A9%E6%B0%A3" target="_blank" rel="noopener noreferrer"><strong>12/25 · 小樽</strong><span>查看天氣 ↗</span></a>
-            <a href="https://www.google.com/search?q=%E6%9C%AD%E5%B9%8C+%E5%A4%A9%E6%B0%A3" target="_blank" rel="noopener noreferrer"><strong>12/25–26 · 札幌</strong><span>查看天氣 ↗</span></a>
-          </div>
-          <a class="outline-link" href="https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&amp;contents=forecast" target="_blank" rel="noopener noreferrer">日本氣象廳・北海道預報地圖 ↗</a>
-        </section>
-        <section class="card tool-card" aria-labelledby="time-heading">
-          <div class="card-top"><div><span class="card-eyebrow">TIME ZONES</span><h2 id="time-heading">日本・台灣時間</h2></div><span class="section-emoji" aria-hidden="true">◷</span></div>
-          <div class="time-grid"><div><small>日本 JST</small><strong id="time-jp">--:--</strong><span id="date-jp">--</span></div><div><small>台灣 TST</small><strong id="time-tw">--:--</strong><span id="date-tw">--</span></div></div>
-          <p class="fineprint">日本時間比台灣快 1 小時。時間依手機時鐘計算，若裝置時間錯誤，顯示也會受影響。</p>
-        </section>
+        
+        
         <section class="card tool-card" aria-labelledby="hotel-heading">
           <div class="card-top"><div><span class="card-eyebrow">HOTEL QUICK CARD</span><h2 id="hotel-heading">飯店地址卡</h2></div><span class="section-emoji" aria-hidden="true">⌂</span></div>
           <p class="tool-description">旅行社確認四晚住宿後，再加入日文飯店名稱、地址與地圖導航，方便出示給司機或店家。</p>
           <div class="hotel-pending"><strong>飯店資訊待確認</strong><span>尚未收到最終住宿名單，暫不顯示推測的地址。</span></div>
         </section>
       </section>
-      <dialog id="phrase-dialog" class="phrase-dialog" aria-labelledby="phrase-dialog-jp">
+      <dialog id="site-update-dialog" class="phrase-dialog update-dialog" aria-labelledby="site-update-title"><form method="dialog"><button class="dialog-close" type="submit" aria-label="關閉">×</button></form><span class="card-eyebrow">WEBSITE UPDATE</span><h2 id="site-update-title">網站版本與離線更新</h2><div class="update-meta"><span>目前版本</span><b id="site-current-version">V1.4</b></div><div class="update-meta"><span>離線快取狀態</span><b id="site-cache-status">檢查中…</b></div><button id="site-check-update" class="primary update-action" type="button">↻ 檢查並更新網站</button><button id="site-rebuild-cache" class="outline-link update-action" type="button">清除舊快取並重新下載</button><p id="site-update-message" class="fineprint" role="status" aria-live="polite">連網操作。下載成功後替換舊快取，保留原有本機紀錄及美西網站資料。</p></dialog>
+<dialog id="phrase-dialog" class="phrase-dialog" aria-labelledby="phrase-dialog-jp">
         <form method="dialog"><button class="dialog-close" type="submit" aria-label="關閉日語放大卡片">×</button></form>
         <span class="card-eyebrow">SHOW THIS PHRASE</span>
         <strong id="phrase-dialog-jp"></strong>
@@ -135,19 +135,7 @@
         <span id="phrase-copy-status" class="fineprint" role="status"></span>
       </dialog>
 
-      <section class="view" id="view-checklist" aria-labelledby="checklist-heading" hidden>
-        <div class="page-head"><span class="kicker">FAMILY CHECKLIST</span><h1 id="checklist-heading">家庭準備清單</h1><p>先完成必要準備，再整理每個人的行李。</p></div>
-        <div class="card">
-          <div class="card-top"><h2>行前待辦</h2><span id="check-progress" class="small-pill"></span></div>
-          <div class="progress-track"><div id="progress-bar" class="progress-fill"></div></div>
-          <div id="check-list"></div>
-        </div>
-        <div class="card">
-          <h2>新增待辦事項</h2>
-          <form id="check-form" class="inline-form"><input id="check-name" required maxlength="100" placeholder="例如：購買防水手套" aria-label="待辦事項"><button class="primary" type="submit">新增</button></form>
-        </div>
-        <p class="notice">清單只儲存在這台手機或電腦，不會同步到其他裝置；清除瀏覽資料可能使已勾選狀態遺失。</p>
-      </section>
+      <section class="view" id="view-shopping" aria-labelledby="shopping-heading" hidden><div class="page-head"><span class="kicker">SHOPPING ALONG THE ROUTE</span><h1 id="shopping-heading">沿線購物</h1><p>依日次整理行程內購物點與自由活動參考，不記錄支出。</p></div><div class="card"><h2>折扣與退稅試算</h2><p class="fineprint">日本已改採先付稅後退款的新制，試算以含稅台幣結帳額為主。</p><button type="button" class="primary" data-goto="tools" data-tool="discount-card">開始試算</button></div><div id="shopping-list"></div><p class="notice">額外購物須有自由時間，營業、庫存與退稅資格以各店公告為準。免稅店及飯店確切位置未提供，不填推測距離。</p></section>
 
       <section class="view" id="view-info" aria-labelledby="info-heading" hidden>
         <div class="page-head"><span class="kicker">TRIP ESSENTIALS</span><h1 id="info-heading">重要資訊</h1><p>航班、行李、住宿、領隊與緊急資訊集中查看。</p></div>
@@ -161,6 +149,7 @@
         </div></div>
         <div class="card"><h2>飯店與領隊</h2><p class="subtext">四晚飯店尚未確認最終入住名單。領隊姓名、電話、集合時間與地點目前尚未提供，收到正式通知後更新。</p><div class="pending"><span>飯店確認</span><strong>待通知</strong></div><div class="pending"><span>領隊資訊</span><strong>尚未提供</strong></div><div class="pending"><span>集合時間／地點</span><strong>待通知</strong></div></div>
         <div class="card"><h2>緊急資訊與相簿</h2><div class="pending"><span>日本警察</span><a href="tel:110">110</a></div><div class="pending"><span>日本救護／消防</span><a href="tel:119">119</a></div><div class="pending"><span>Google Drive 家庭相簿</span><strong>連結待設定</strong></div><p class="fineprint">護照號碼、密碼與完整保單資訊不放入公開網站。</p></div>
+      <div class="card" id="weather-overview"><span class="card-eyebrow">WEATHER ALONG THE ROUTE</span><h2>沿途城市天氣總覽</h2><p class="fineprint">依日次集中查詢天氣與降雪資訊。連結顯示目前可取得的預報，不保證涵蓋旅行日期。</p><div id="weather-overview-list"></div><a class="outline-link" href="https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&amp;contents=forecast" target="_blank" rel="noopener noreferrer">日本氣象廳北海道預報地圖 ↗</a></div><div class="card" id="offline-guide"><span class="card-eyebrow">OFFLINE TRAVEL</span><h2>離線旅遊手冊</h2><p id="offline-status" role="status">正在檢查離線快取…</p><p>首次連網並確認快取完成後，五天行程、歷史故事、購物資料、日語卡片、時區及手動換算可離線使用。iPhone 可由 Safari 分享 → 加入主畫面。</p><p class="fineprint">即時匯率、天氣、地圖及翻譯仍需連線。瀏覽器清除資料或系統回收快取後，須重新連網下載。更新請使用首頁右上角版本按鈕。</p></div>
       </section>
     </main>
 
@@ -168,7 +157,7 @@
       <button type="button" class="nav-button selected" data-nav="home" aria-current="page"><span class="nav-icon">⌂</span>今日</button>
       <button type="button" class="nav-button" data-nav="itinerary"><span class="nav-icon">⌖</span>行程</button>
       <button type="button" class="nav-button" data-nav="tools"><span class="nav-icon">✳</span>工具</button>
-      <button type="button" class="nav-button" data-nav="checklist"><span class="nav-icon">☑</span>清單</button>
+      <button type="button" class="nav-button" data-nav="shopping"><span class="nav-icon bag-nav" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l2 14H3L5 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></span>購物</button>
       <button type="button" class="nav-button" data-nav="info"><span class="nav-icon">ⓘ</span>資訊</button>
     </nav>
     <footer>五福旅遊 CTS05IT26D22K01 · 家庭自用非旅行社官方網站 · <a href="./PROJECT_SPEC.md">規格文件</a></footer>
