@@ -258,6 +258,7 @@ function showView(view){
     nav.classList.toggle('selected',selected);
     if(selected)nav.setAttribute('aria-current','page');else nav.removeAttribute('aria-current');
   });
+  if(view==='info')renderWeatherOverview();
   window.scrollTo({top:0,behavior:'instant'});
 }
 // 五大頁面均在 GitHub Pages 站內切換，不連接任何雲端資料庫。
@@ -308,6 +309,7 @@ function renderItinerary(){
   list.replaceChildren();
   day.stops.forEach(function(stop){
     const card=el('article','stop-card');
+    if(stop.name==='小樽運河'){const fig=el('figure','stop-winter-photo'),img=el('img');img.src='./assets/images/otaru-snow.webp';img.alt='小樽運河冬季實景';img.width=640;img.height=460;img.loading='lazy';img.decoding='async';fig.append(img,el('figcaption','','小樽運河・冬季實景（非此次旅程拍攝）'));card.append(fig);}
     const tags=el('div','tags');
     const special=['僅途經','不上塔','可能替代','天候影響'].includes(stop.status);
     tags.append(el('span','tag'+(stop.status==='僅途經'?' caution':(special?' free':'')),stop.status));
@@ -410,18 +412,54 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)upda
 if(state.rate){document.getElementById('fx-rate').value=Number(state.rate).toFixed(6);setFxStatus('上次儲存匯率 · '+(state.rateDate||'日期不明'));}
 
 
-// 北海道 V1.4：沿用美西的資訊架構，不建立購物紀錄或消費統計。
+// 北海道 V1.5：沿用美西的資訊架構，不建立購物紀錄或消費統計。
 const $=id=>document.getElementById(id);
 const WEATHER={
-  cts:['新千歲機場','新千歳空港'],nob:['登別','登別'],hak:['函館','函館'],onuma:['大沼','大沼公園 七飯町'],toya:['洞爺湖','洞爺湖'],otaru:['小樽','小樽'],sapporo:['札幌','札幌']
+cts:['新千歲機場','新千歳空港',42.7752,141.6923],
+nob:['登別溫泉','登別温泉',42.494,141.144],
+hak:['函館','函館',41.7687,140.7288],
+onuma:['大沼國定公園','大沼公園 七飯町',41.98,140.67],
+toya:['洞爺湖溫泉','洞爺湖温泉',42.565,140.823],
+otaru:['小樽','小樽',43.1907,140.9947],
+sapporo:['札幌','札幌',43.0618,141.3545]
 };
 const WEATHER_DAYS=[['cts','nob'],['nob','hak'],['hak','onuma','toya'],['toya','otaru','sapporo'],['sapporo','cts']];
 function ext(label,url,cls='outline-link'){const a=el('a',cls,label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 function weatherURL(key){return 'https://www.google.com/search?q='+encodeURIComponent(WEATHER[key][1]+' 天気');}
-function dayWeather(i){const box=el('div','card day-weather');box.append(el('span','card-eyebrow','DAILY WEATHER'),el('h2','','當日沿途天氣'));const list=el('div','weather-grid');for(const key of WEATHER_DAYS[i]){const a=ext('',''+weatherURL(key),'');a.append(el('strong','',WEATHER[key][0]),el('span','','天氣／降雪 ↗'));list.append(a);}box.append(list,el('p','fineprint',DAYS[i].date+'｜外部最新預報，非保證當日實況。'),ext('日本氣象廳北海道預報 ↗','https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&contents=forecast'));return box;}
+const WX_PREFIX='cr-travel:weather:v15:';
+const WX_FIELDS=['weather_code','temperature_2m_max','temperature_2m_min','precipitation_probability_max','rain_sum','showers_sum','snowfall_sum'];
+const wxPending=new Map();
+function wxName(code){if(code===0)return '晴朗';if(code===1)return '大致晴朗';if(code===2)return '局部多雲';if(code===3)return '陰天';if([45,48].includes(code))return '霧／霧淞';if([51,53,55].includes(code))return '毛毛雨';if([56,57].includes(code))return '凍毛毛雨';if([61,63,65].includes(code))return '降雨';if([66,67].includes(code))return '凍雨';if([71,73,75,77].includes(code))return '降雪';if([80,81,82].includes(code))return '陣雨';if([85,86].includes(code))return '陣雪';if([95,96,99].includes(code))return '雷雨';return '未提供';}
+function wxCache(key){try{return JSON.parse(localStorage.getItem(WX_PREFIX+key)||'null');}catch{return null;}}
+function wxSave(key,value){try{localStorage.setItem(WX_PREFIX+key,JSON.stringify(value));}catch{}}
+function wxValue(v){return typeof v==='number'&&Number.isFinite(v)?v:null;}
+function wxDaily(data,date){const i=data?.daily?.time?.indexOf(date);if(!Number.isInteger(i)||i<0)return null;const d=data.daily;const rain=wxValue(d.rain_sum?.[i]),showers=wxValue(d.showers_sum?.[i]);return {code:wxValue(d.weather_code?.[i]),high:wxValue(d.temperature_2m_max?.[i]),low:wxValue(d.temperature_2m_min?.[i]),prob:wxValue(d.precipitation_probability_max?.[i]),rain:rain===null||showers===null?null:rain+showers,snow:wxValue(d.snowfall_sum?.[i])};}
+async function wxFetch(key){if(wxPending.has(key))return wxPending.get(key);const task=(async()=>{const [,,lat,lon]=WEATHER[key],params=new URLSearchParams({latitude:String(lat),longitude:String(lon),daily:WX_FIELDS.join(','),current:'temperature_2m,weather_code',timezone:'Asia/Tokyo',forecast_days:'16',temperature_unit:'celsius',precipitation_unit:'mm'});const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(!Array.isArray(data.daily?.time)||!Array.isArray(data.daily?.temperature_2m_max))throw Error('Invalid forecast');const entry={stamp:Date.now(),data};wxSave(key,entry);return entry;}finally{clearTimeout(timer);}})();wxPending.set(key,task);try{return await task;}finally{wxPending.delete(key);}}
+function wxUnit(v,u){return v===null?'—':Number(v.toFixed(1)).toString()+u;}
+function forecastRow(key,date,showName=true){const row=el('div','wx-row'),heading=el('div','wx-title'),values=el('div','wx-values'),stamp=el('p','fineprint');heading.append(el('strong','',showName?WEATHER[key][0]:date.slice(5).replace('-','/')),ext('天氣查詢 ↗',weatherURL(key),'small-link'));row.append(heading,values,stamp);
+ const now=todayJapan(),delta=dayDiff(date,now);let cached=wxCache(key);
+ function paint(entry,old){const v=wxDaily(entry?.data,date);if(!v)return false;values.replaceChildren();const temp=el('div','wx-temperature',wxUnit(v.low,'°C')+' ～ '+wxUnit(v.high,'°C'));values.append(temp,el('div','wx-condition',wxName(v.code)),el('p','wx-precip','降水機率 '+wxUnit(v.prob,'%')+' ｜ 降雨 '+wxUnit(v.rain,' mm')+' ｜ 降雪 '+wxUnit(v.snow,' cm')));const cur=entry.data.current;if(date===now&&cur?.time?.slice(0,10)===now&&wxValue(cur.temperature_2m)!==null)values.append(el('p','wx-precip',(old?'上次取得氣溫 ':'目前模型氣溫 ')+wxUnit(cur.temperature_2m,'°C')+' · '+wxName(cur.weather_code)+'（'+cur.time.slice(11,16)+' JST）'));stamp.textContent=(old?'上次保存，非最新：':'更新時間：')+new Date(entry.stamp).toLocaleString('zh-TW',{timeZone:'Asia/Tokyo'})+' JST';return true;}
+ const found=cached&&paint(cached,!navigator.onLine||Date.now()-cached.stamp>=1800000);
+ if(delta<0||delta>15){if(!found)stamp.textContent=delta<0?'旅遊日期已過，無已保存的預報。':'尚未進入 16 日預報範圍。';return row;}
+ if(!navigator.onLine){if(!found)stamp.textContent='離線，尚無此日期預報。';return row;}
+ if(found&&Date.now()-cached.stamp<1800000)return row;
+ if(!found)stamp.textContent='正在取得當日預報…';
+ wxFetch(key).then(entry=>{if(!paint(entry,false)&&!found)stamp.textContent='暫無該日預報。';}).catch(()=>{if(!found)stamp.textContent='預報取得失敗，可使用外部查詢。';else stamp.textContent+='｜更新失敗';});return row;
+}
+function weatherCredit(){const line=el('p','fineprint','預報為模型估算，非現地量測。降雪量為預估新雪厚度；降水機率包含雨雪。資料：');line.append(ext('Open-Meteo（CC BY 4.0）','https://open-meteo.com/','small-link'));return line;}
+function dayWeather(i){const box=el('div','card day-weather');box.append(el('span','card-eyebrow','DAILY WEATHER'),el('h2','','當日沿途天氣'),el('p','fineprint',DAYS[i].date+'｜日本當地日期'));for(const key of WEATHER_DAYS[i])box.append(forecastRow(key,DAYS[i].date));box.append(weatherCredit(),ext('日本氣象廳北海道預報與警報 ↗','https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&contents=forecast'));return box;}
 function renderWeatherOverview(){const root=$('weather-overview-list');root.replaceChildren();const groups=new Map();WEATHER_DAYS.forEach((keys,i)=>keys.forEach(k=>{if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);}));
- for(const [key,days] of groups){const row=el('div','weather-overview-row'),name=el('div','weather-overview-name');name.append(el('strong','',WEATHER[key][0]),el('small','',days.map(i=>'D'+(i+1)+' '+DAYS[i].date.slice(5).replace('-','/')).join(' ・ ')));row.append(name,ext('天氣查詢 ↗',weatherURL(key)));root.append(row);}}
-function dayRoute(day){const box=el('div','card compact-route');box.append(el('h2','','當日路線'));const list=el('ol','route-list');day.stops.forEach(stop=>{const li=el('li','route-stop');li.append(el('strong','',stop.name));if(stop.status!=='安排')li.append(el('small','route-note',stop.status));list.append(li);});box.append(list,el('p','fineprint','依旅行社原始順序；遊覽車實際路程及時間尚未取得可靠資料，冬季路況與集合時間依領隊通知。'));return box;}
+for(const [key,days] of groups){const block=el('details','wx-overview');block.append(el('summary','',WEATHER[key][0]+' · '+days.map(i=>'D'+(i+1)).join('／')));for(const i of days)block.append(forecastRow(key,DAYS[i].date,false));root.append(block);}root.append(weatherCredit());}
+// 路段為代表點規劃區間，非即時導航；未知飯店及免稅店不假設位置。
+const ROUTES=[
+ {stops:['高雄小港機場','新千歲機場','登別地獄谷','登別溫泉'],legs:['飛行｜3 小時 55 分（依參考航班與時差）','約 73 km｜冬季車程約 1～1.5 小時','約 0.5–2 km｜約 5–15 分鐘，依住宿位置'],note:'新千歲至地獄谷道路參考 73.2 km／56 分鐘；冬季增加預留時間。'},
+ {stops:['登別溫泉區（前晚住宿）','登別尼克斯海洋公園','函館元町教會群','金森紅磚倉庫群','函館山纜車山麓站／夜景'],legs:['約 8–10 km｜約 15–25 分鐘','約 195–210 km｜約 3 小時 15 分～4 小時 15 分','約 0.6–1.2 km｜短程車移動約 5–15 分鐘或步行 10–25 分鐘','約 0.8–1.5 km｜短程車移動約 5–15 分鐘；纜車約 3 分鐘（候車另計）'],note:'登別車站至函館道路參考 195.6 km／2 小時 53 分；元町與倉庫、山麓站距離屬市區代表點粗估。'},
+ {stops:['函館朝市','五稜郭公園（不上塔）','大沼國定公園','昭和新山熊牧場','昭和新山','洞爺湖溫泉'],legs:['約 4–5 km｜約 15–25 分鐘','約 26 km｜約 35–55 分鐘','約 135–145 km｜約 2 小時 15 分～3 小時','同一園區｜約 0–0.5 km，步行 5–10 分鐘','約 6–8 km｜約 10–20 分鐘'],note:'五稜郭至大沼道路參考 26.2 km；大沼至洞爺湖溫泉參考 137 km，昭和新山分段為周邊道路粗估，非精確導航。'},
+ {stops:['洞爺湖溫泉區（前晚住宿）','SAIRO 展望台','免稅店（地址未定）','小樽運河（途經）','小樽音樂盒堂・北一硝子館','小樽甜點巡禮','札幌購物與自由晚餐'],legs:['約 12–18 km｜約 20–35 分鐘','店址未確認｜距離及時間待通知','店址未確認｜距離及時間待通知','約 1–2 km｜約 5–15 分鐘（下車點依領隊）','同一商店街｜約 0.1–0.6 km，步行約 5–15 分鐘','約 35–45 km｜約 45–90 分鐘'],note:'洞爺湖至小樽整體參考約 109 km；含展望台與免稅店的實際順序、繞行及耗時未確認，不加總未知路段。'},
+ {stops:['大通公園','北海道神宮（可能改二条市場）','新千歲機場','高雄小港機場'],legs:['約 4–5 km｜約 15–30 分鐘（神宮方案）','約 47–55 km｜約 1～1.5 小時（神宮方案）','飛行｜5 小時 10 分（依參考航班與時差）'],note:'若改走二条市場，路段將不同；北海道神宮至新千歲道路參考約 46.6 km。'}
+];
+function dayRoute(day){const data=ROUTES[DAYS.indexOf(day)],box=el('div','card compact-route');box.append(el('h2','','當日路線'));const list=el('ol','route-list');data.stops.forEach((stop,i)=>{const li=el('li','route-stop');li.append(el('strong','',stop));if(data.legs[i])li.append(el('p','route-leg',data.legs[i]));list.append(li);});box.append(list,el('p','fineprint',data.note),el('p','fineprint','規劃估算，非即時導航；不含停留、用餐、等候及未列飯店接駁。冬季道路可能額外延誤，以領隊安排為準。'));return box;}
+
 const SHOPPING=[
  ['D2｜12/23','金森紅磚倉庫群','行程景點','函館港區紀念品、玻璃工藝與地方甜點。','金森赤レンガ倉庫 函館','https://hakodate-kanemori.com/en'],
  ['D3｜12/24','函館朝市','行程景點','海鮮、昆布與地方食品；購買生鮮或冷藏商品前確認保存及入境規範。','函館朝市','https://www.hakodate.travel/cht/sightseeing-spots/food-and-drink/hakodate-morning-market/'],
@@ -438,12 +476,12 @@ function shopCalc(price,first,extra,tax,included,rate){if(![price,first,extra,ta
 function updateShop(){const v=shopCalc(numeric('shop-price'),numeric('shop-first'),numeric('shop-extra'),numeric('shop-tax'),$('shop-taxmode').value==='included',rateNumber());if(!v){$('shop-total').textContent='—';$('shop-detail').textContent='請輸入有效金額、折扣及匯率';$('shop-refund').textContent='—';$('shop-refund-net').textContent='—';return;}$('shop-total').textContent='NT$'+fmt(v.totalTwd);$('shop-detail').textContent='折後未稅 NT$'+fmt(v.netTwd)+'｜消費稅 NT$'+fmt(v.taxTwd)+'｜實際折扣 '+v.off.toFixed(1)+'% OFF';$('shop-refund').textContent='理論可退稅額 NT$'+fmt(v.taxTwd);$('shop-refund-net').textContent='退款後理論淨額 NT$'+fmt(v.netTwd)+(v.net<5000?'（此筆未稅未滿 ¥5,000，須符合店家合計條件）':'（仍須符合其他退稅條件）');}
 ['shop-price','shop-first','shop-extra','shop-tax','shop-taxmode'].forEach(id=>$(id).addEventListener('input',updateShop));
 if(todayJapan()>=DAYS[0].date&&todayJapan()<=DAYS[4].date)activeDay=dayDiff(todayJapan(),DAYS[0].date);
-renderHome();renderItinerary();renderShopping();renderWeatherOverview();updateFx();fetchRate();
+renderHome();renderItinerary();renderShopping();updateFx();fetchRate();
 
-const SITE_VERSION='V1.4';
-const SITE_CACHE='cr-travel:offline:v140';
+const SITE_VERSION='V1.5';
+const SITE_CACHE='cr-travel:offline:v150';
 const SITE_SCOPE=new URL('./',location.href).href;
-const SITE_FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md"];
+const SITE_FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md","./assets/images/otaru-snow.webp"];
 let updateBusy=false;
 function deadline(p,ms,message){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms);})]).finally(()=>clearTimeout(timer));}
 function cacheStatus(text){$('site-cache-status').textContent=text;$('offline-status').textContent=text;$('home-offline').textContent=text;}

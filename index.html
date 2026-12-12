@@ -13,7 +13,7 @@
   <div class="app-shell">
     <header class="masthead">
       <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>HOKKAIDO <strong>2026</strong></span></div>
-      <span id="masthead-tag" class="top-pill" hidden>白色聖誕・溫暖旅程</span><button id="site-update-open" class="version-button" type="button" aria-haspopup="dialog" aria-label="網站版本及離線更新">↻ <span id="site-version-label">V1.4</span></button>
+      <span id="masthead-tag" class="top-pill" hidden>白色聖誕・溫暖旅程</span><button id="site-update-open" class="version-button" type="button" aria-haspopup="dialog" aria-label="網站版本及離線更新">↻ <span id="site-version-label">V1.5</span></button>
     </header>
 
     <main id="main">
@@ -28,21 +28,7 @@
             <p>北海道・五天四夜 <span class="dot">·</span> 2026.12.22 — 12.26</p>
             <span class="hero-caption">在雪國的冬日裡，收藏一家人的旅行時光。</span>
           </div>
-          <svg class="winter-village" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-            <defs><linearGradient id="snowhill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e9dc"/><stop offset="1" stop-color="#fdf7ed"/></linearGradient></defs>
-            <circle cx="688" cy="45" r="29" fill="#ffe1aa" opacity=".56"/>
-            <path d="M0 152L92 92 137 126 214 78 315 143 420 92 515 149 650 81 800 144V200H0Z" fill="#d49a83" opacity=".68"/>
-            <path d="M0 180Q120 120 230 164T472 152T800 154V200H0Z" fill="#f7e2d2"/>
-            <g fill="#4b5746">
-              <path d="M30 162l28-70 28 70h-15l18 20H25l19-20z"/><path d="M107 174l24-63 24 63h-14l15 20h-52l14-20z"/>
-              <path d="M689 163l33-77 33 77h-17l17 24h-68l17-24z"/><path d="M757 175l19-54 19 54h-12l14 21h-42l13-21z"/>
-            </g>
-            <g><rect x="278" y="122" width="124" height="67" rx="4" fill="#75463c"/><polygon points="263,126 341,76 418,126" fill="#533e38"/><polygon points="269,119 341,70 412,119 394,115 342,87 286,121" fill="#fff0df"/><rect x="303" y="143" width="24" height="23" rx="2" fill="#f8c27c"/><rect x="350" y="143" width="26" height="23" rx="2" fill="#ffdb9b"/><rect x="334" y="161" width="18" height="28" fill="#3a3532"/></g>
-            <g><rect x="456" y="143" width="87" height="48" rx="2" fill="#986354"/><path d="M447 146l51-35 52 35z" fill="#654c41"/><path d="M451 142l46-35 48 35-13-3-35-26-37 29z" fill="#fff2e5"/><rect x="472" y="156" width="20" height="20" rx="2" fill="#ffe0a1"/><rect x="506" y="156" width="19" height="20" rx="2" fill="#ffcc84"/></g>
-            <g stroke="#ffdfa5" stroke-width="3" fill="none"><path d="M218 25Q395 88 585 20"/></g>
-            <g fill="#ffdf9d"><circle cx="248" cy="36" r="4"/><circle cx="294" cy="47" r="4"/><circle cx="345" cy="54" r="4"/><circle cx="398" cy="55" r="4"/><circle cx="452" cy="51" r="4"/><circle cx="505" cy="40" r="4"/><circle cx="558" cy="26" r="4"/></g>
-            <path d="M0 190Q190 169 393 191T800 178V200H0Z" fill="url(#snowhill)"/>
-          </svg>
+          <figure class="winter-photo"><img src="./assets/images/otaru-snow.webp" width="640" height="460" alt="小樽運河冬夜積雪與藍色燈火" fetchpriority="high" decoding="async"><figcaption>小樽運河・2023 年 12 月冬季實景</figcaption></figure>
         </div>
 
         <div class="summary-grid">
@@ -125,7 +111,7 @@
           <div class="hotel-pending"><strong>飯店資訊待確認</strong><span>尚未收到最終住宿名單，暫不顯示推測的地址。</span></div>
         </section>
       </section>
-      <dialog id="site-update-dialog" class="phrase-dialog update-dialog" aria-labelledby="site-update-title"><form method="dialog"><button class="dialog-close" type="submit" aria-label="關閉">×</button></form><span class="card-eyebrow">WEBSITE UPDATE</span><h2 id="site-update-title">網站版本與離線更新</h2><div class="update-meta"><span>目前版本</span><b id="site-current-version">V1.4</b></div><div class="update-meta"><span>離線快取狀態</span><b id="site-cache-status">檢查中…</b></div><button id="site-check-update" class="primary update-action" type="button">↻ 檢查並更新網站</button><button id="site-rebuild-cache" class="outline-link update-action" type="button">清除舊快取並重新下載</button><p id="site-update-message" class="fineprint" role="status" aria-live="polite">連網操作。下載成功後替換舊快取，保留原有本機紀錄及美西網站資料。</p></dialog>
+      <dialog id="site-update-dialog" class="phrase-dialog update-dialog" aria-labelledby="site-update-title"><form method="dialog"><button class="dialog-close" type="submit" aria-label="關閉">×</button></form><span class="card-eyebrow">WEBSITE UPDATE</span><h2 id="site-update-title">網站版本與離線更新</h2><div class="update-meta"><span>目前版本</span><b id="site-current-version">V1.5</b></div><div class="update-meta"><span>離線快取狀態</span><b id="site-cache-status">檢查中…</b></div><button id="site-check-update" class="primary update-action" type="button">↻ 檢查並更新網站</button><button id="site-rebuild-cache" class="outline-link update-action" type="button">清除舊快取並重新下載</button><p id="site-update-message" class="fineprint" role="status" aria-live="polite">連網操作。下載成功後替換舊快取，保留原有本機紀錄及美西網站資料。</p></dialog>
 <dialog id="phrase-dialog" class="phrase-dialog" aria-labelledby="phrase-dialog-jp">
         <form method="dialog"><button class="dialog-close" type="submit" aria-label="關閉日語放大卡片">×</button></form>
         <span class="card-eyebrow">SHOW THIS PHRASE</span>
@@ -149,7 +135,7 @@
         </div></div>
         <div class="card"><h2>飯店與領隊</h2><p class="subtext">四晚飯店尚未確認最終入住名單。領隊姓名、電話、集合時間與地點目前尚未提供，收到正式通知後更新。</p><div class="pending"><span>飯店確認</span><strong>待通知</strong></div><div class="pending"><span>領隊資訊</span><strong>尚未提供</strong></div><div class="pending"><span>集合時間／地點</span><strong>待通知</strong></div></div>
         <div class="card"><h2>緊急資訊與相簿</h2><div class="pending"><span>日本警察</span><a href="tel:110">110</a></div><div class="pending"><span>日本救護／消防</span><a href="tel:119">119</a></div><div class="pending"><span>Google Drive 家庭相簿</span><strong>連結待設定</strong></div><p class="fineprint">護照號碼、密碼與完整保單資訊不放入公開網站。</p></div>
-      <div class="card" id="weather-overview"><span class="card-eyebrow">WEATHER ALONG THE ROUTE</span><h2>沿途城市天氣總覽</h2><p class="fineprint">依日次集中查詢天氣與降雪資訊。連結顯示目前可取得的預報，不保證涵蓋旅行日期。</p><div id="weather-overview-list"></div><a class="outline-link" href="https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&amp;contents=forecast" target="_blank" rel="noopener noreferrer">日本氣象廳北海道預報地圖 ↗</a></div><div class="card" id="offline-guide"><span class="card-eyebrow">OFFLINE TRAVEL</span><h2>離線旅遊手冊</h2><p id="offline-status" role="status">正在檢查離線快取…</p><p>首次連網並確認快取完成後，五天行程、歷史故事、購物資料、日語卡片、時區及手動換算可離線使用。iPhone 可由 Safari 分享 → 加入主畫面。</p><p class="fineprint">即時匯率、天氣、地圖及翻譯仍需連線。瀏覽器清除資料或系統回收快取後，須重新連網下載。更新請使用首頁右上角版本按鈕。</p></div>
+      <div class="card" id="weather-overview"><span class="card-eyebrow">WEATHER ALONG THE ROUTE</span><h2>沿途城市天氣總覽</h2><p class="fineprint">依旅遊日次顯示各地最高／最低溫、天氣狀況、降水機率及預估降雨與降雪量。資料來自 Open-Meteo；超出預報範圍或未取得資料時不顯示推測數字。</p><div id="weather-overview-list"></div><a class="outline-link" href="https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&amp;contents=forecast" target="_blank" rel="noopener noreferrer">日本氣象廳北海道預報地圖 ↗</a></div><div class="card" id="photo-credits"><span class="card-eyebrow">PHOTO CREDIT</span><h2>照片來源與授權</h2><p>首頁及小樽景點照片：Otaru Snow Story 03，作者 Wikimedia Commons 使用者「逃亡者」，2023/12/16 拍攝。作者公開釋出為公有領域；本站壓縮成 WebP，保留來源紀錄。</p><a class="outline-link" href="https://commons.wikimedia.org/wiki/File:Otaru_Snow_Story_03.jpg" target="_blank" rel="noopener noreferrer">原始照片與公有領域授權 ↗</a></div><div class="card" id="offline-guide"><span class="card-eyebrow">OFFLINE TRAVEL</span><h2>離線旅遊手冊</h2><p id="offline-status" role="status">正在檢查離線快取…</p><p>首次連網並確認快取完成後，五天行程、歷史故事、購物資料、日語卡片、時區及手動換算可離線使用。iPhone 可由 Safari 分享 → 加入主畫面。</p><p class="fineprint">即時匯率、天氣更新、地圖及翻譯仍需連線；已取得的天氣預報可離線查閱。瀏覽器清除資料或系統回收快取後，須重新連網下載。更新請使用首頁右上角版本按鈕。</p></div>
       </section>
     </main>
 
