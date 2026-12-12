@@ -309,7 +309,6 @@ function renderItinerary(){
   list.replaceChildren();
   day.stops.forEach(function(stop){
     const card=el('article','stop-card');
-    if(stop.name==='小樽運河'){const fig=el('figure','stop-winter-photo'),img=el('img');img.src='./assets/images/otaru-snow.webp';img.alt='小樽運河冬季實景';img.width=640;img.height=460;img.loading='lazy';img.decoding='async';fig.append(img,el('figcaption','','小樽運河・冬季實景（非此次旅程拍攝）'));card.append(fig);}
     const tags=el('div','tags');
     const special=['僅途經','不上塔','可能替代','天候影響'].includes(stop.status);
     tags.append(el('span','tag'+(stop.status==='僅途經'?' caution':(special?' free':'')),stop.status));
@@ -412,7 +411,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)upda
 if(state.rate){document.getElementById('fx-rate').value=Number(state.rate).toFixed(6);setFxStatus('上次儲存匯率 · '+(state.rateDate||'日期不明'));}
 
 
-// 北海道 V1.5：沿用美西的資訊架構，不建立購物紀錄或消費統計。
+// 北海道 V1.5.1：沿用美西的資訊架構，不建立購物紀錄或消費統計。
 const $=id=>document.getElementById(id);
 const WEATHER={
 cts:['新千歲機場','新千歳空港',42.7752,141.6923],
@@ -446,10 +445,9 @@ function forecastRow(key,date,showName=true){const row=el('div','wx-row'),headin
  if(!found)stamp.textContent='正在取得當日預報…';
  wxFetch(key).then(entry=>{if(!paint(entry,false)&&!found)stamp.textContent='暫無該日預報。';}).catch(()=>{if(!found)stamp.textContent='預報取得失敗，可使用外部查詢。';else stamp.textContent+='｜更新失敗';});return row;
 }
-function weatherCredit(){const line=el('p','fineprint','預報為模型估算，非現地量測。降雪量為預估新雪厚度；降水機率包含雨雪。資料：');line.append(ext('Open-Meteo（CC BY 4.0）','https://open-meteo.com/','small-link'));return line;}
-function dayWeather(i){const box=el('div','card day-weather');box.append(el('span','card-eyebrow','DAILY WEATHER'),el('h2','','當日沿途天氣'),el('p','fineprint',DAYS[i].date+'｜日本當地日期'));for(const key of WEATHER_DAYS[i])box.append(forecastRow(key,DAYS[i].date));box.append(weatherCredit(),ext('日本氣象廳北海道預報與警報 ↗','https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&contents=forecast'));return box;}
+function dayWeather(i){const box=el('div','card day-weather');box.append(el('span','card-eyebrow','DAILY WEATHER'),el('h2','','當日沿途天氣'),el('p','fineprint',DAYS[i].date+'｜日本當地日期'));for(const key of WEATHER_DAYS[i])box.append(forecastRow(key,DAYS[i].date));box.append(ext('日本氣象廳北海道預報與警報 ↗','https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&contents=forecast'));return box;}
 function renderWeatherOverview(){const root=$('weather-overview-list');root.replaceChildren();const groups=new Map();WEATHER_DAYS.forEach((keys,i)=>keys.forEach(k=>{if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);}));
-for(const [key,days] of groups){const block=el('details','wx-overview');block.append(el('summary','',WEATHER[key][0]+' · '+days.map(i=>'D'+(i+1)).join('／')));for(const i of days)block.append(forecastRow(key,DAYS[i].date,false));root.append(block);}root.append(weatherCredit());}
+for(const [key,days] of groups){const block=el('details','wx-overview');block.append(el('summary','',WEATHER[key][0]+' · '+days.map(i=>'D'+(i+1)).join('／')));for(const i of days)block.append(forecastRow(key,DAYS[i].date,false));root.append(block);}}
 // 路段為代表點規劃區間，非即時導航；未知飯店及免稅店不假設位置。
 const ROUTES=[
  {stops:['高雄小港機場','新千歲機場','登別地獄谷','登別溫泉'],legs:['飛行｜3 小時 55 分（依參考航班與時差）','約 73 km｜冬季車程約 1～1.5 小時','約 0.5–2 km｜約 5–15 分鐘，依住宿位置'],note:'新千歲至地獄谷道路參考 73.2 km／56 分鐘；冬季增加預留時間。'},
@@ -478,10 +476,10 @@ function updateShop(){const v=shopCalc(numeric('shop-price'),numeric('shop-first
 if(todayJapan()>=DAYS[0].date&&todayJapan()<=DAYS[4].date)activeDay=dayDiff(todayJapan(),DAYS[0].date);
 renderHome();renderItinerary();renderShopping();updateFx();fetchRate();
 
-const SITE_VERSION='V1.5';
-const SITE_CACHE='cr-travel:offline:v150';
+const SITE_VERSION='V1.5.1';
+const SITE_CACHE='cr-travel:offline:v151';
 const SITE_SCOPE=new URL('./',location.href).href;
-const SITE_FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md","./assets/images/otaru-snow.webp"];
+const SITE_FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md"];
 let updateBusy=false;
 function deadline(p,ms,message){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms);})]).finally(()=>clearTimeout(timer));}
 function cacheStatus(text){$('site-cache-status').textContent=text;$('offline-status').textContent=text;$('home-offline').textContent=text;}

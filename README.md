@@ -6,7 +6,7 @@
 
 ## 目前版本
 
-**V1.5｜冬季實景、每日天氣及交通估算**
+**V1.5.1｜聖誕插畫、每日天氣及交通估算**
 
 以「白色聖誕・溫暖旅程」為視覺主題，採奶油白、聖誕紅、松針綠與暖金色；首頁使用 SVG 暖光雪景插畫，搭配簡潔的旅遊卡片。
 
@@ -58,3 +58,7 @@
 ## V1.5（2026-12-12）
 
 首頁與小樽卡片採公有領域小樽冬季實拍，來源 https://commons.wikimedia.org/wiki/File:Otaru_Snow_Story_03.jpg ，作者 逃亡者，2023-12-16，經目視無可見人物；640×460 WebP 約 33 KiB，存入本站並快取。Open-Meteo 16 日預報 https://open-meteo.com/en/docs ，CC BY 4.0 標示，每地點 30 分鐘快取；每日與資訊總覽按日本日期顯示高低溫、天氣碼、最高降水機率、雨與陣雨合計、降雪量，當日另顯示目前模型氣溫。失敗保留時間標示，不編造數字。五天路線逐段距離、冬季時間區間，未確認免稅店與飯店不填精確值；原 22 個景點與 46 段歷史不改。參考：https://hokkaido-campingcar.jp/en/hokkaido-winter-model-course-by-car-en/ 、https://www.rome2rio.com/s/Noboribetsu-Station/Hakodate 、https://www.japan.travel/en/spot/1902/ 、https://www.rome2rio.com/s/Gory%C5%8Dkaku/%C5%8Cnuma-Quasi-National-Park 、https://hokkaido-campingcar.jp/en/hokkaido-drive-route-en/ 、https://www.japan-guide.com/e/e6728.html 、https://www.rome2rio.com/s/Toya-Lake/Otaru 、https://otaru-geihinkan.com/otaru-kanko/en/access-to-otaru/ 、https://www.rome2rio.com/s/New-Chitose-Airport-CTS/Hokkaid%C5%8D-Shrine 。其餘短途為區域粗估，冬季時間另保留緩衝，非導航查詢或旅行社承諾。離線版本 v150。外部預報與手機實際操作仍待驗證。
+
+## V1.5.1
+
+恢復首頁原有聖誕 SVG 插畫，移除小樽景點照片、現行 WebP 資產及一次性圖片匯入工作流程，取消每日天氣與天氣總覽重複說明；Open-Meteo 授權及來源集中於資訊頁的可展開「天氣資料來源」。保留原本天氣數值、路線、工具及離線功能。快取升級 v151，不重寫 Git 歷史。

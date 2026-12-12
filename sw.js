@@ -1,7 +1,7 @@
-/* 北海道旅遊 V1.5：範圍限定 cr-travel，僅處理同源站內資產。 */
-const VERSION='V1.5';
-const CACHE='cr-travel:offline:v150';
-const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md","./assets/images/otaru-snow.webp"];
+/* 北海道旅遊 V1.5.1：範圍限定 cr-travel，僅處理同源站內資產。 */
+const VERSION='V1.5.1';
+const CACHE='cr-travel:offline:v151';
+const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md"];
 const SCOPE=self.registration.scope;
 const urls=new Set(ASSETS.map(p=>new URL(p,SCOPE).href));
 const LEGACY=new Set();
