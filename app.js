@@ -4,7 +4,7 @@ const DAYS = [
   {date:'2026-12-22',weekday:'週二',label:'登別・溫泉',subtitle:'高雄飛往新千歲，走進火山與溫泉鄉',stops:[
     {name:'高雄小港機場 → 新千歲機場',status:'安排',brief:'台灣虎航 IT260，08:00 起飛、12:55 抵達（各地當地時間）。',story:'台灣與日本時差一小時，日本時間比台灣快一小時。',map:'新千歲機場'},
     {name:'登別地獄谷',status:'安排',brief:'感受火山地熱、蒸氣與溫泉湧出的景觀；冬季步道可能結冰。',story:'地獄谷是火山活動留下的爆裂火口遺跡，周圍噴氣孔與熱泉構成登別溫泉的自然源頭。',map:'登別地獄谷'},
-    {name:'登別溫泉',status:'安排',brief:'入住溫泉區飯店；極樂通商店街、閻王變臉秀可視時間自由前往。',story:'登別的「鬼」文化源自地獄谷意象，鬼雕像已成為當地的象徵。',map:'登別溫泉'}
+    {name:'登別溫泉',status:'安排',brief:'入住登別萬世閣；極樂通商店街、閻王變臉秀可視時間自由前往。',story:'登別的「鬼」文化源自地獄谷意象，鬼雕像已成為當地的象徵。',map:'登別溫泉'}
   ]},
   {date:'2026-12-23',weekday:'週三',label:'函館・夜景',subtitle:'海洋公園、歐風街道、聖誕燈飾與百萬夜景',stops:[
     {name:'登別尼克斯海洋公園',status:'安排',brief:'北歐風城堡與海洋動物；實際表演場次依園方公告。',story:'園區以北歐城堡外觀打造水族館，企鵝遊行是深受家庭旅客喜愛的體驗。',map:'登別尼克斯海洋公園'},
@@ -18,7 +18,7 @@ const DAYS = [
     {name:'大沼國定公園',status:'安排',brief:'欣賞駒岳、湖泊與雪景；不可自行踏上結冰湖面。',story:'火山活動塑造了湖泊與眾多小島，形成北海道人氣自然景觀。',map:'大沼國定公園'},
     {name:'昭和新山熊牧場',status:'安排',brief:'含熊餅乾或蘋果餵食體驗，依園方規則操作。',story:'北海道棕熊是島上具有代表性的野生動物；此處為圈養展示園區。',map:'昭和新山熊牧場'},
     {name:'昭和新山',status:'安排',brief:'觀察近代形成的火山山體，勿跨越安全界線。',story:'昭和新山在1940年代由地面隆起形成，是有目擊紀錄的年輕火山。',map:'昭和新山'},
-    {name:'洞爺湖溫泉',status:'安排',brief:'夜宿溫泉區；冬季夢幻燈光隧道是自由前往活動。',story:'洞爺湖是火山活動形成的湖泊，周邊有溫泉與火山地形。',map:'洞爺湖溫泉',extra:'燈光隧道不屬於保證帶隊景點；需確認實際飯店位置。'}
+    {name:'洞爺湖溫泉',status:'安排',brief:'夜宿洞爺湖萬世閣酒店；冬季夢幻燈光隧道是自由前往活動。',story:'洞爺湖是火山活動形成的湖泊，周邊有溫泉與火山地形。',map:'洞爺湖溫泉',extra:'燈光隧道為自由前往活動，須依領隊集合安排。'}
   ]},
   {date:'2026-12-25',weekday:'週五',label:'小樽・札幌',subtitle:'聖誕節逛小樽與札幌，晚餐自由安排',stops:[
     {name:'SAIRO 展望台',status:'安排',brief:'俯瞰洞爺湖與中島；雪霧可能影響能見度。',story:'這裡可從高處觀察洞爺湖的火山地形與湖心島嶼。',map:'洞爺湖 SAIRO 展望台'},
@@ -31,7 +31,7 @@ const DAYS = [
   {date:'2026-12-26',weekday:'週六',label:'札幌・返台',subtitle:'北海道神宮與回程航班',stops:[
     {name:'大通公園',status:'安排',brief:'札幌市區散策；依實際集合安排停留。',story:'大通公園貫穿札幌市中心，是城市主要公共空間之一。',map:'札幌大通公園'},
     {name:'北海道神宮',status:'可能替代',brief:'若遇年末交通管制無法進入，旅行社可能改走札幌二条市場。',story:'北海道神宮與北海道近代開拓史密切相關。',map:'北海道神宮'},
-    {name:'新千歲機場 → 高雄小港機場',status:'安排',brief:'台灣虎航 IT261，13:55 起飛、18:05 抵達（各地當地時間）。',story:'托運行李每人每程20公斤，若要加購重量應依旅行社及航空公司規定辦理。',map:'新千歲機場'}
+    {name:'新千歲機場 → 高雄小港機場',status:'安排',brief:'台灣虎航 IT261，13:55 起飛、18:05 抵達（各地當地時間）。',story:'原行程列託運每人每程20公斤；新版手冊未列確切額度，以旅行社與航空公司通知為準。',map:'新千歲機場'}
   ]}
 ];
 // 以下為北海道及日本官方觀光／歷史資料補充，與旅行社行程安排分開呈現。
@@ -304,7 +304,7 @@ function renderItinerary(){
   });
   const day=DAYS[activeDay],banner=el('div','day-banner');
   banner.append(el('span','kicker','DAY '+(activeDay+1)+' · '+day.date),el('h2','',day.label),el('p','',day.subtitle));
-  document.getElementById('day-overview').replaceChildren(dayWeather(activeDay),banner,dayRoute(day));
+  document.getElementById('day-overview').replaceChildren(dayWeather(activeDay),banner,dayRoute(day),dailyLodging(activeDay));
   const list=document.getElementById('stop-list');
   list.replaceChildren();
   day.stops.forEach(function(stop){
@@ -411,7 +411,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)upda
 if(state.rate){document.getElementById('fx-rate').value=Number(state.rate).toFixed(6);setFxStatus('上次儲存匯率 · '+(state.rateDate||'日期不明'));}
 
 
-// 北海道 V1.5.1：沿用美西的資訊架構，不建立購物紀錄或消費統計。
+// 北海道 V1.5.2：沿用美西的資訊架構，不建立購物紀錄或消費統計。
 const $=id=>document.getElementById(id);
 const WEATHER={
 cts:['新千歲機場','新千歳空港',42.7752,141.6923],
@@ -450,13 +450,85 @@ function renderWeatherOverview(){const root=$('weather-overview-list');root.repl
 for(const [key,days] of groups){const block=el('details','wx-overview');block.append(el('summary','',WEATHER[key][0]+' · '+days.map(i=>'D'+(i+1)).join('／')));for(const i of days)block.append(forecastRow(key,DAYS[i].date,false));root.append(block);}}
 // 路段為代表點規劃區間，非即時導航；未知飯店及免稅店不假設位置。
 const ROUTES=[
- {stops:['高雄小港機場','新千歲機場','登別地獄谷','登別溫泉'],legs:['飛行｜3 小時 55 分（依參考航班與時差）','約 73 km｜冬季車程約 1～1.5 小時','約 0.5–2 km｜約 5–15 分鐘，依住宿位置'],note:'新千歲至地獄谷道路參考 73.2 km／56 分鐘；冬季增加預留時間。'},
- {stops:['登別溫泉區（前晚住宿）','登別尼克斯海洋公園','函館元町教會群','金森紅磚倉庫群','函館山纜車山麓站／夜景'],legs:['約 8–10 km｜約 15–25 分鐘','約 195–210 km｜約 3 小時 15 分～4 小時 15 分','約 0.6–1.2 km｜短程車移動約 5–15 分鐘或步行 10–25 分鐘','約 0.8–1.5 km｜短程車移動約 5–15 分鐘；纜車約 3 分鐘（候車另計）'],note:'登別車站至函館道路參考 195.6 km／2 小時 53 分；元町與倉庫、山麓站距離屬市區代表點粗估。'},
- {stops:['函館朝市','五稜郭公園（不上塔）','大沼國定公園','昭和新山熊牧場','昭和新山','洞爺湖溫泉'],legs:['約 4–5 km｜約 15–25 分鐘','約 26 km｜約 35–55 分鐘','約 135–145 km｜約 2 小時 15 分～3 小時','同一園區｜約 0–0.5 km，步行 5–10 分鐘','約 6–8 km｜約 10–20 分鐘'],note:'五稜郭至大沼道路參考 26.2 km；大沼至洞爺湖溫泉參考 137 km，昭和新山分段為周邊道路粗估，非精確導航。'},
- {stops:['洞爺湖溫泉區（前晚住宿）','SAIRO 展望台','免稅店（地址未定）','小樽運河（途經）','小樽音樂盒堂・北一硝子館','小樽甜點巡禮','札幌購物與自由晚餐'],legs:['約 12–18 km｜約 20–35 分鐘','店址未確認｜距離及時間待通知','店址未確認｜距離及時間待通知','約 1–2 km｜約 5–15 分鐘（下車點依領隊）','同一商店街｜約 0.1–0.6 km，步行約 5–15 分鐘','約 35–45 km｜約 45–90 分鐘'],note:'洞爺湖至小樽整體參考約 109 km；含展望台與免稅店的實際順序、繞行及耗時未確認，不加總未知路段。'},
- {stops:['大通公園','北海道神宮（可能改二条市場）','新千歲機場','高雄小港機場'],legs:['約 4–5 km｜約 15–30 分鐘（神宮方案）','約 47–55 km｜約 1～1.5 小時（神宮方案）','飛行｜5 小時 10 分（依參考航班與時差）'],note:'若改走二条市場，路段將不同；北海道神宮至新千歲道路參考約 46.6 km。'}
+ {stops:['高雄小港機場','新千歲機場','登別地獄谷','登別萬世閣'],legs:['飛行｜3 小時 55 分（依參考航班與時差）','約 73 km｜冬季車程約 1～1.5 小時','原溫泉區代表點估算 0.5–2 km｜約 5–15 分鐘；飯店路線待查核'],note:'新千歲至地獄谷道路參考 73.2 km／56 分鐘；冬季增加預留時間。'},
+ {stops:['登別萬世閣（前晚住宿）','登別尼克斯海洋公園','函館元町教會群','金森紅磚倉庫群','函館山纜車山麓站／夜景','平成館潮騷亭'],legs:['約 8–10 km｜約 15–25 分鐘','約 195–210 km｜約 3 小時 15 分～4 小時 15 分','約 0.6–1.2 km｜短程車移動約 5–15 分鐘或步行 10–25 分鐘','約 0.8–1.5 km｜短程車移動約 5–15 分鐘；纜車約 3 分鐘（候車另計）','飯店接駁｜距離及車程尚待查核'],note:'登別車站至函館道路參考 195.6 km／2 小時 53 分；元町與倉庫、山麓站距離屬市區代表點粗估。'},
+ {stops:['平成館潮騷亭（前晚住宿）','函館朝市','五稜郭公園（不上塔）','大沼國定公園','昭和新山熊牧場','昭和新山','洞爺湖萬世閣酒店'],legs:['飯店接駁｜距離及車程尚待查核','約 4–5 km｜約 15–25 分鐘','約 26 km｜約 35–55 分鐘','約 135–145 km｜約 2 小時 15 分～3 小時','同一園區｜約 0–0.5 km，步行 5–10 分鐘','約 6–8 km｜約 10–20 分鐘'],note:'五稜郭至大沼道路參考 26.2 km；大沼至洞爺湖溫泉參考 137 km，昭和新山分段為周邊道路粗估，非精確導航。'},
+ {stops:['洞爺湖萬世閣酒店（前晚住宿）','SAIRO 展望台','免稅店（地址未定）','小樽運河（途經）','小樽音樂盒堂・北一硝子館','小樽甜點巡禮','札幌購物與自由晚餐','札幌EXCEL東急'],legs:['約 12–18 km｜約 20–35 分鐘','店址未確認｜距離及時間待通知','店址未確認｜距離及時間待通知','約 1–2 km｜約 5–15 分鐘（下車點依領隊）','同一商店街｜約 0.1–0.6 km，步行約 5–15 分鐘','約 35–45 km｜約 45–90 分鐘','飯店接駁｜依自由活動地點及集合安排'],note:'洞爺湖至小樽整體參考約 109 km；含展望台與免稅店的實際順序、繞行及耗時未確認，不加總未知路段。'},
+ {stops:['札幌EXCEL東急（前晚住宿）','大通公園','北海道神宮（可能改二条市場）','新千歲機場','高雄小港機場'],legs:['飯店接駁｜距離及車程尚待查核','約 4–5 km｜約 15–30 分鐘（神宮方案）','約 47–55 km｜約 1～1.5 小時（神宮方案）','飛行｜5 小時 10 分（依參考航班與時差）'],note:'若改走二条市場，路段將不同；北海道神宮至新千歲道路參考約 46.6 km。'}
 ];
 function dayRoute(day){const data=ROUTES[DAYS.indexOf(day)],box=el('div','card compact-route');box.append(el('h2','','當日路線'));const list=el('ol','route-list');data.stops.forEach((stop,i)=>{const li=el('li','route-stop');li.append(el('strong','',stop));if(data.legs[i])li.append(el('p','route-leg',data.legs[i]));list.append(li);});box.append(list,el('p','fineprint',data.note),el('p','fineprint','規劃估算，非即時導航；不含停留、用餐、等候及未列飯店接駁。冬季道路可能額外延誤，以領隊安排為準。'));return box;}
+
+// 依使用者 2026/12/14 提供的新版旅行社手冊；只保存旅遊資訊及飯店公開資料。
+const CONFIRMED_HOTELS=[
+  {
+    "name": "登別萬世閣",
+    "address": "北海道登別市登別温泉町21番地",
+    "phone": "+81-143-84-3500",
+    "url": "https://www.noboribetsu-manseikaku.jp/",
+    "map": "登別万世閣 北海道登別市登別温泉町21"
+  },
+  {
+    "name": "湯之川溫泉 平成館潮騷亭",
+    "address": "北海道函館市湯川町1丁目2-37",
+    "phone": "+81-138-59-2335",
+    "url": "https://shiosai-tei.com/",
+    "map": "平成館しおさい亭 北海道函館市湯川町1丁目2-37"
+  },
+  {
+    "name": "洞爺湖 萬世閣酒店",
+    "address": "北海道虻田郡洞爺湖町洞爺湖温泉21番地",
+    "phone": "+81-142-73-3500",
+    "url": "https://www.toyamanseikaku.jp/",
+    "map": "洞爺湖万世閣ホテルレイクサイドテラス 北海道虻田郡洞爺湖町洞爺湖温泉21"
+  },
+  {
+    "name": "札幌EXCEL東急",
+    "address": "北海道札幌市中央区南8条西5-420",
+    "phone": "+81-11-533-0109",
+    "url": "https://origin.tokyuhotels.co.jp/sapporo-e/",
+    "map": "札幌エクセルホテル東急 北海道札幌市中央区南8条西5-420"
+  }
+];
+const CONFIRMED_MEALS=[
+  [
+    "機上餐食",
+    "壽司餐盒＋茶飲（車上享用）",
+    "飯店和洋自助餐"
+  ],
+  [
+    "飯店內用",
+    "園內日式壽喜燒＋肉品無限享用，或外用日式定食",
+    "飯店和洋自助餐"
+  ],
+  [
+    "飯店內用",
+    "鮭ちゃんちゃん燒（鮭魚鐵板燒）",
+    "飯店和洋自助餐"
+  ],
+  [
+    "飯店內用",
+    "三大蟹＋和牛涮涮鍋",
+    "自理（方便逛街）"
+  ],
+  [
+    "飯店內用",
+    "機上餐食＋起司魚板點心",
+    "未安排"
+  ]
+];
+function hotelDetails(h){
+ const root=el('div','confirmed-hotel');root.append(el('strong','hotel-name',h.name),el('p','hotel-address',h.address));
+ const phone=el('a','small-link',h.phone);phone.href='tel:'+h.phone.replace(/-/g,'');root.append(phone);
+ const links=el('div','shopping-links');links.append(ext('飯店官網 ↗',h.url),ext('Google Maps ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.map+' 日本')));root.append(links);return root;
+}
+function dailyLodging(i){
+ const box=el('div','card daily-lodging');box.append(el('span','card-eyebrow','MEALS & STAY'),el('h2','','當日餐食與住宿'));
+ const mealbox=el('div','daily-meals');CONFIRMED_MEALS[i].forEach((meal,j)=>{const item=el('div','daily-meal');item.append(el('small','',['早餐','午餐','晚餐'][j]),el('strong','',meal));mealbox.append(item);});box.append(mealbox);
+ box.append(el('h3','hotel-label',i===4?'返回台灣':'當晚住宿'));
+ if(i<4)box.append(hotelDetails(CONFIRMED_HOTELS[i]));else box.append(el('p','','返回溫暖的家'));
+ return box;
+}
+function renderConfirmedHotels(){const root=$('confirmed-hotels');root.replaceChildren();CONFIRMED_HOTELS.forEach((h,i)=>{const item=el('div','hotel-day');item.append(el('small','card-eyebrow','DAY '+(i+1)+' · '+DAYS[i].date.slice(5).replace('-','/')),hotelDetails(h));root.append(item);});}
 
 const SHOPPING=[
  ['D2｜12/23','金森紅磚倉庫群','行程景點','函館港區紀念品、玻璃工藝與地方甜點。','金森赤レンガ倉庫 函館','https://hakodate-kanemori.com/en'],
@@ -474,10 +546,10 @@ function shopCalc(price,first,extra,tax,included,rate){if(![price,first,extra,ta
 function updateShop(){const v=shopCalc(numeric('shop-price'),numeric('shop-first'),numeric('shop-extra'),numeric('shop-tax'),$('shop-taxmode').value==='included',rateNumber());if(!v){$('shop-total').textContent='—';$('shop-detail').textContent='請輸入有效金額、折扣及匯率';$('shop-refund').textContent='—';$('shop-refund-net').textContent='—';return;}$('shop-total').textContent='NT$'+fmt(v.totalTwd);$('shop-detail').textContent='折後未稅 NT$'+fmt(v.netTwd)+'｜消費稅 NT$'+fmt(v.taxTwd)+'｜實際折扣 '+v.off.toFixed(1)+'% OFF';$('shop-refund').textContent='理論可退稅額 NT$'+fmt(v.taxTwd);$('shop-refund-net').textContent='退款後理論淨額 NT$'+fmt(v.netTwd)+(v.net<5000?'（此筆未稅未滿 ¥5,000，須符合店家合計條件）':'（仍須符合其他退稅條件）');}
 ['shop-price','shop-first','shop-extra','shop-tax','shop-taxmode'].forEach(id=>$(id).addEventListener('input',updateShop));
 if(todayJapan()>=DAYS[0].date&&todayJapan()<=DAYS[4].date)activeDay=dayDiff(todayJapan(),DAYS[0].date);
-renderHome();renderItinerary();renderShopping();updateFx();fetchRate();
+renderHome();renderItinerary();renderShopping();renderConfirmedHotels();updateFx();fetchRate();
 
-const SITE_VERSION='V1.5.1';
-const SITE_CACHE='cr-travel:offline:v151';
+const SITE_VERSION='V1.5.2';
+const SITE_CACHE='cr-travel:offline:v152';
 const SITE_SCOPE=new URL('./',location.href).href;
 const SITE_FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md"];
 let updateBusy=false;
