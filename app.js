@@ -411,7 +411,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)upda
 if(state.rate){document.getElementById('fx-rate').value=Number(state.rate).toFixed(6);setFxStatus('上次儲存匯率 · '+(state.rateDate||'日期不明'));}
 
 
-// 北海道 V1.5.2：沿用美西的資訊架構，不建立購物紀錄或消費統計。
+// 北海道 V1.5.3：沿用美西的資訊架構，不建立購物紀錄或消費統計。
 const $=id=>document.getElementById(id);
 const WEATHER={
 cts:['新千歲機場','新千歳空港',42.7752,141.6923],
@@ -462,6 +462,7 @@ function dayRoute(day){const data=ROUTES[DAYS.indexOf(day)],box=el('div','card c
 const CONFIRMED_HOTELS=[
   {
     "name": "登別萬世閣",
+    "japanese": "登別万世閣",
     "address": "北海道登別市登別温泉町21番地",
     "phone": "+81-143-84-3500",
     "url": "https://www.noboribetsu-manseikaku.jp/",
@@ -469,6 +470,7 @@ const CONFIRMED_HOTELS=[
   },
   {
     "name": "湯之川溫泉 平成館潮騷亭",
+    "japanese": "平成館しおさい亭",
     "address": "北海道函館市湯川町1丁目2-37",
     "phone": "+81-138-59-2335",
     "url": "https://shiosai-tei.com/",
@@ -476,6 +478,7 @@ const CONFIRMED_HOTELS=[
   },
   {
     "name": "洞爺湖 萬世閣酒店",
+    "japanese": "洞爺湖万世閣ホテルレイクサイドテラス",
     "address": "北海道虻田郡洞爺湖町洞爺湖温泉21番地",
     "phone": "+81-142-73-3500",
     "url": "https://www.toyamanseikaku.jp/",
@@ -483,6 +486,7 @@ const CONFIRMED_HOTELS=[
   },
   {
     "name": "札幌EXCEL東急",
+    "japanese": "札幌エクセルホテル東急",
     "address": "北海道札幌市中央区南8条西5-420",
     "phone": "+81-11-533-0109",
     "url": "https://origin.tokyuhotels.co.jp/sapporo-e/",
@@ -517,7 +521,7 @@ const CONFIRMED_MEALS=[
   ]
 ];
 function hotelDetails(h){
- const root=el('div','confirmed-hotel');root.append(el('strong','hotel-name',h.name),el('p','hotel-address',h.address));
+ const root=el('div','confirmed-hotel');root.append(el('strong','hotel-name',h.name),el('p','hotel-address',h.japanese),el('p','hotel-address',h.address));
  const phone=el('a','small-link',h.phone);phone.href='tel:'+h.phone.replace(/-/g,'');root.append(phone);
  const links=el('div','shopping-links');links.append(ext('飯店官網 ↗',h.url),ext('Google Maps ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.map+' 日本')));root.append(links);return root;
 }
@@ -528,7 +532,7 @@ function dailyLodging(i){
  if(i<4)box.append(hotelDetails(CONFIRMED_HOTELS[i]));else box.append(el('p','','返回溫暖的家'));
  return box;
 }
-function renderConfirmedHotels(){const root=$('confirmed-hotels');root.replaceChildren();CONFIRMED_HOTELS.forEach((h,i)=>{const item=el('div','hotel-day');item.append(el('small','card-eyebrow','DAY '+(i+1)+' · '+DAYS[i].date.slice(5).replace('-','/')),hotelDetails(h));root.append(item);});}
+function renderConfirmedHotels(){for(const id of ['confirmed-hotels','hotel-quick-list']){const root=$(id);root.replaceChildren();CONFIRMED_HOTELS.forEach((h,i)=>{const item=el('div','hotel-day');item.append(el('small','card-eyebrow','DAY '+(i+1)+' · '+DAYS[i].date.slice(5).replace('-','/')),hotelDetails(h));root.append(item);});}}
 
 const SHOPPING=[
  ['D2｜12/23','金森紅磚倉庫群','行程景點','函館港區紀念品、玻璃工藝與地方甜點。','金森赤レンガ倉庫 函館','https://hakodate-kanemori.com/en'],
@@ -541,15 +545,112 @@ const SHOPPING=[
  ['D5｜12/26','新千歲機場商店','自由活動參考','北海道點心與紀念品；先辦理報到、安檢及退稅確認，依可用時間及航廈選購。','新千歳空港','https://www.hokkaido-airports.com/zh-CHT/new-chitose/spend/shop/buy/?category=souvenir']
 ];
 function renderShopping(){const root=$('shopping-list');root.replaceChildren();for(const [day,name,kind,desc,map,url] of SHOPPING){const card=el('article','card shopping-item');card.append(el('span','card-eyebrow',day),el('h2','',name),el('span','tag'+(kind.includes('自由')?' free':''),kind),el('p','',desc));const links=el('div','shopping-links');if(map)links.append(ext('Google Maps 地點 ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(map+' 北海道 日本')));if(url)links.append(ext('官方店鋪／觀光資訊 ↗',url));card.append(links);root.append(card);}}
+
+const HOTEL_SHOPPING=[
+  [
+    [
+      "Seicomart 登別店",
+      "便利商店",
+      "北海道限定點心、飲料、熱食與日用品。07:00–24:00。",
+      "セイコーマート 登別店 登別温泉町60",
+      "https://store.seicomart.co.jp/trans_detail.php?nbr=21474"
+    ],
+    [
+      "Satudora 登別溫泉店",
+      "藥妝／日用品",
+      "保養品、化妝品與旅行日用品。觀光協會公告 11:00–22:00。",
+      "サツドラ登別温泉店",
+      "https://noboribetsu-spa.jp/faq/shopping/"
+    ],
+    [
+      "極樂通商店街",
+      "伴手禮",
+      "鬼造型紀念品、溫泉特色小物與地方點心；各店營業時間不同。",
+      "登別温泉 極楽通り",
+      "https://noboribetsu-spa.jp/faq/shopping/"
+    ]
+  ],
+  [
+    [
+      "長谷川商店 湯之川店",
+      "地方便利商店",
+      "函館特色烤豬肉串便當與即食食品；現點現做可能需要等候。",
+      "ハセガワストア 湯の川店 函館市湯川町1丁目10-15",
+      "https://www.hasesuto.co.jp/shop-info.html"
+    ],
+    [
+      "AEON 湯川店",
+      "超市／商場",
+      "食品、地方點心、日用品；一般賣場 09:00–21:00，專櫃另計。",
+      "イオン湯川店 函館市湯川町3丁目14-5",
+      "https://www.aeon-hokkaido.jp/aeon/shop/yunokawa/"
+    ],
+    [
+      "Tsuruha Drug 函館湯川西店",
+      "藥妝／日用品",
+      "保養品、化妝品與日常用品；依官方店鋪公告。",
+      "ツルハドラッグ 函館湯川西店",
+      "https://shop.tsuruha-g.com/1554c"
+    ]
+  ],
+  [
+    [
+      "Seicomart 洞爺田中店",
+      "便利商店",
+      "飲料、零食及旅行補給。06:00–24:00。",
+      "セイコーマート 洞爺たなか店 洞爺湖温泉町38-1",
+      "https://store.seicomart.co.jp/detail.php?nbr=21529"
+    ],
+    [
+      "Wakasaimo 洞爺湖本店",
+      "伴手禮",
+      "北海道經典若狹芋及和洋菓子。09:00–18:00，若較晚入住可能已打烊。",
+      "わかさいも本舗 洞爺湖本店",
+      "https://www.laketoya.com/shop/"
+    ],
+    [
+      "岡田屋銅鑼燒",
+      "地方甜點",
+      "北海道原料製作的銅鑼燒。10:00–16:00，不定休；須配合團體行程。",
+      "どら焼きの岡田屋 洞爺湖温泉36",
+      "https://www.laketoya.com/shop/"
+    ]
+  ],
+  [
+    [
+      "Seicomart 南8條西6丁目店",
+      "便利商店",
+      "飯店附近快速補給，北海道限定飲料、點心與熱食。04:00–翌日03:00。",
+      "セイコーマート 南8条西6丁目店 札幌",
+      "https://store.seicomart.co.jp/detail.php?nbr=22253"
+    ],
+    [
+      "COCONO SUSUKINO",
+      "綜合商場／超市",
+      "B2 的 Daiichi 超市適合買食品及日用品（10:00–21:00）；各樓層時間不同。",
+      "COCONO SUSUKINO 札幌市中央区南4条西4丁目1-1",
+      "https://www.daiichi-d.co.jp/post_shop/ten309"
+    ],
+    [
+      "MEGA 唐吉訶德 札幌狸小路本店",
+      "綜合購物",
+      "零食、伴手禮、化妝品與生活用品；一般為24小時營業。",
+      "MEGAドン・キホーテ札幌狸小路本店",
+      "https://www.donki.com/store/shop_detail.php?shop_id=555"
+    ]
+  ]
+];
+function renderHotelShopping(){const root=$('hotel-shopping-list');root.replaceChildren();HOTEL_SHOPPING.forEach((shops,i)=>{const h=CONFIRMED_HOTELS[i],group=el('section','card');group.append(el('span','card-eyebrow','DAY '+(i+1)+' · '+DAYS[i].date.slice(5).replace('-','/')),el('h2','',h.name));for(const [name,kind,desc,map,url] of shops){const item=el('div','hotel-day');item.append(el('h3','',name),el('span','tag',kind),el('p','',desc));const links=el('div','shopping-links');links.append(ext('從飯店步行導航 ↗','https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(h.map+' 日本')+'&destination='+encodeURIComponent(map+' 北海道 日本')+'&travelmode=walking'),ext('店家／觀光官網 ↗',url));item.append(links);group.append(item);}root.append(group);});}
+function initGuideContact(){const key='cr-travel:guide-phone',input=$('guide-phone'),dial=$('guide-dial'),status=$('guide-status');const show=()=>{let value='';try{value=localStorage.getItem(key)||'';}catch{}input.value=value;dial.hidden=!value;if(value){dial.href='tel:'+value;dial.textContent='撥打 '+value;}else{dial.removeAttribute('href');dial.textContent='撥打領隊電話';}};show();$('guide-save').addEventListener('click',()=>{const v=input.value.trim().replace(/[\\s()-]/g,'');if(!/^\\+?\\d{7,15}$/.test(v)){status.textContent='請輸入有效電話，建議包含國碼。';return;}try{localStorage.setItem(key,v);show();status.textContent='已儲存在此瀏覽器。';}catch{status.textContent='此瀏覽器無法儲存。';}});$('guide-clear').addEventListener('click',()=>{try{localStorage.removeItem(key);show();status.textContent='已清除。';}catch{status.textContent='無法清除。';}});}
 function numeric(id){const v=$(id).value.trim();return v===''?NaN:Number(v);}
 function shopCalc(price,first,extra,tax,included,rate){if(![price,first,extra,tax,rate].every(Number.isFinite)||price<0||first<0||first>100||extra<0||extra>100||![8,10].includes(tax)||rate<=0)return null;const discounted=price*(1-first/100)*(1-extra/100),net=included?discounted/(1+tax/100):discounted,gross=Math.round(included?discounted:net*(1+tax/100)),netYen=Math.round(net),taxYen=gross-netYen;return {gross,net:netYen,tax:taxYen,totalTwd:Math.round(gross*rate),taxTwd:Math.round(taxYen*rate),netTwd:Math.round(netYen*rate),off:(1-(1-first/100)*(1-extra/100))*100};}
 function updateShop(){const v=shopCalc(numeric('shop-price'),numeric('shop-first'),numeric('shop-extra'),numeric('shop-tax'),$('shop-taxmode').value==='included',rateNumber());if(!v){$('shop-total').textContent='—';$('shop-detail').textContent='請輸入有效金額、折扣及匯率';$('shop-refund').textContent='—';$('shop-refund-net').textContent='—';return;}$('shop-total').textContent='NT$'+fmt(v.totalTwd);$('shop-detail').textContent='折後未稅 NT$'+fmt(v.netTwd)+'｜消費稅 NT$'+fmt(v.taxTwd)+'｜實際折扣 '+v.off.toFixed(1)+'% OFF';$('shop-refund').textContent='理論可退稅額 NT$'+fmt(v.taxTwd);$('shop-refund-net').textContent='退款後理論淨額 NT$'+fmt(v.netTwd)+(v.net<5000?'（此筆未稅未滿 ¥5,000，須符合店家合計條件）':'（仍須符合其他退稅條件）');}
 ['shop-price','shop-first','shop-extra','shop-tax','shop-taxmode'].forEach(id=>$(id).addEventListener('input',updateShop));
 if(todayJapan()>=DAYS[0].date&&todayJapan()<=DAYS[4].date)activeDay=dayDiff(todayJapan(),DAYS[0].date);
-renderHome();renderItinerary();renderShopping();renderConfirmedHotels();updateFx();fetchRate();
+renderHome();renderItinerary();renderShopping();renderConfirmedHotels();renderHotelShopping();initGuideContact();updateFx();fetchRate();
 
-const SITE_VERSION='V1.5.2';
-const SITE_CACHE='cr-travel:offline:v152';
+const SITE_VERSION='V1.5.3';
+const SITE_CACHE='cr-travel:offline:v153';
 const SITE_SCOPE=new URL('./',location.href).href;
 const SITE_FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md"];
 let updateBusy=false;

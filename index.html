@@ -13,7 +13,7 @@
   <div class="app-shell">
     <header class="masthead">
       <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>HOKKAIDO <strong>2026</strong></span></div>
-      <span id="masthead-tag" class="top-pill" hidden>白色聖誕・溫暖旅程</span><button id="site-update-open" class="version-button" type="button" aria-haspopup="dialog" aria-label="網站版本及離線更新">↻ <span id="site-version-label">V1.5.2</span></button>
+      <span id="masthead-tag" class="top-pill" hidden>白色聖誕・溫暖旅程</span><button id="site-update-open" class="version-button" type="button" aria-haspopup="dialog" aria-label="網站版本及離線更新">↻ <span id="site-version-label">V1.5.3</span></button>
     </header>
 
     <main id="main">
@@ -121,11 +121,11 @@
         
         <section class="card tool-card" aria-labelledby="hotel-heading">
           <div class="card-top"><div><span class="card-eyebrow">HOTEL QUICK CARD</span><h2 id="hotel-heading">飯店地址卡</h2></div><span class="section-emoji" aria-hidden="true">⌂</span></div>
-          <p class="tool-description">旅行社確認四晚住宿後，再加入日文飯店名稱、地址與地圖導航，方便出示給司機或店家。</p>
-          <div class="hotel-pending"><strong>飯店資訊待確認</strong><span>尚未收到最終住宿名單，暫不顯示推測的地址。</span></div>
+          <p class="tool-description">依新版旅行社手冊列出四晚住宿，出示日文飯店名稱及地址，或直接撥打飯店電話、開啟地圖。</p>
+          <div id="hotel-quick-list"></div>
         </section>
       </section>
-      <dialog id="site-update-dialog" class="phrase-dialog update-dialog" aria-labelledby="site-update-title"><form method="dialog"><button class="dialog-close" type="submit" aria-label="關閉">×</button></form><span class="card-eyebrow">WEBSITE UPDATE</span><h2 id="site-update-title">網站版本與離線更新</h2><div class="update-meta"><span>目前版本</span><b id="site-current-version">V1.5.2</b></div><div class="update-meta"><span>離線快取狀態</span><b id="site-cache-status">檢查中…</b></div><button id="site-check-update" class="primary update-action" type="button">↻ 檢查並更新網站</button><button id="site-rebuild-cache" class="outline-link update-action" type="button">清除舊快取並重新下載</button><p id="site-update-message" class="fineprint" role="status" aria-live="polite">連網操作。下載成功後替換舊快取，保留原有本機紀錄及美西網站資料。</p></dialog>
+      <dialog id="site-update-dialog" class="phrase-dialog update-dialog" aria-labelledby="site-update-title"><form method="dialog"><button class="dialog-close" type="submit" aria-label="關閉">×</button></form><span class="card-eyebrow">WEBSITE UPDATE</span><h2 id="site-update-title">網站版本與離線更新</h2><div class="update-meta"><span>目前版本</span><b id="site-current-version">V1.5.3</b></div><div class="update-meta"><span>離線快取狀態</span><b id="site-cache-status">檢查中…</b></div><button id="site-check-update" class="primary update-action" type="button">↻ 檢查並更新網站</button><button id="site-rebuild-cache" class="outline-link update-action" type="button">清除舊快取並重新下載</button><p id="site-update-message" class="fineprint" role="status" aria-live="polite">連網操作。下載成功後替換舊快取，保留原有本機紀錄及美西網站資料。</p></dialog>
 <dialog id="phrase-dialog" class="phrase-dialog" aria-labelledby="phrase-dialog-jp">
         <form method="dialog"><button class="dialog-close" type="submit" aria-label="關閉日語放大卡片">×</button></form>
         <span class="card-eyebrow">SHOW THIS PHRASE</span>
@@ -135,11 +135,11 @@
         <span id="phrase-copy-status" class="fineprint" role="status"></span>
       </dialog>
 
-      <section class="view" id="view-shopping" aria-labelledby="shopping-heading" hidden><div class="page-head"><span class="kicker">SHOPPING ALONG THE ROUTE</span><h1 id="shopping-heading">沿線購物</h1><p>依日次整理行程內購物點與自由活動參考，不記錄支出。</p></div><div class="card"><h2>折扣與退稅試算</h2><p class="fineprint">日本已改採先付稅後退款的新制，試算以含稅台幣結帳額為主。</p><button type="button" class="primary" data-goto="tools" data-tool="discount-card">開始試算</button></div><div id="shopping-list"></div><p class="notice">額外購物須有自由時間，營業、庫存與退稅資格以各店公告為準。免稅店及飯店確切位置未提供，不填推測距離。</p></section>
+      <section class="view" id="view-shopping" aria-labelledby="shopping-heading" hidden><div class="page-head"><span class="kicker">SHOPPING ALONG THE ROUTE</span><h1 id="shopping-heading">沿線購物</h1><p>依日次整理行程內購物點與自由活動參考，不記錄支出。</p></div><div class="card"><h2>折扣與退稅試算</h2><p class="fineprint">日本已改採先付稅後退款的新制，試算以含稅台幣結帳額為主。</p><button type="button" class="primary" data-goto="tools" data-tool="discount-card">開始試算</button></div><div class="card"><span class="card-eyebrow">NEAR YOUR HOTEL</span><h2>住宿飯店周邊購物</h2><p>按住宿日分組，優先推薦便利商店、超市、伴手禮與日用品店。點選步行導航查看實際距離與時間。</p></div><div id="hotel-shopping-list"></div><div class="card"><h2>原行程沿線購物</h2></div><div id="shopping-list"></div><p class="notice">額外購物須經領隊確認自由時間；雪地及結冰可能延長步行時間。營業時間為一般公告，聖誕節營業、庫存與退稅資格請以各店最新公告為準。團體免稅店位置尚未提供。</p></section>
 
       <section class="view" id="view-info" aria-labelledby="info-heading" hidden>
         <div class="page-head"><span class="kicker">TRIP ESSENTIALS</span><h1 id="info-heading">重要資訊</h1><p>航班、行李、住宿、領隊與緊急資訊集中查看。</p></div>
-        <div class="card" id="meeting-info"><span class="card-eyebrow">DEPARTURE</span><h2>出發集合資訊</h2><div class="meeting-time">12/22（二）05:30</div><p>高雄小港機場國際航站 3 樓・虎航航空團體櫃台</p><p class="fineprint">台灣當地時間。請依五福旅遊最新通知準時報到；領隊聯絡方式請查閱旅行社原始行程手冊。</p><p class="fineprint">護照有效期限須在 2027/06/22 之後，並備妥適用的入境與出境文件。</p></div>
+        <div class="card" id="meeting-info"><span class="card-eyebrow">DEPARTURE</span><h2>出發集合資訊</h2><div class="meeting-time">12/22（二）05:30</div><p>高雄小港機場國際航站 3 樓・虎航航空團體櫃台</p><p class="fineprint">台灣當地時間。請依五福旅遊最新通知準時報到；領隊聯絡方式請查閱旅行社原始行程手冊，或在下方儲存至自己的裝置。</p><p class="fineprint">護照有效期限須在 2027/06/22 之後，並備妥適用的入境與出境文件。</p></div>
 <div class="card"><h2>航班資訊</h2>
           <div class="flight-card"><div><small>12/22（二）· 去程</small><strong>KHH <span>→</span> CTS</strong><p>台灣虎航 IT260｜08:00 — 12:55</p></div><span class="flight-tag">去程</span></div>
           <div class="flight-card"><div><small>12/26（六）· 回程</small><strong>CTS <span>→</span> KHH</strong><p>台灣虎航 IT261｜13:55 — 18:05</p></div><span class="flight-tag">回程</span></div>
@@ -148,7 +148,7 @@
         <div class="card"><h2>行李與餐食</h2><div class="fact-grid">
           <div><small>託運行李</small><strong>20 kg／每人每程</strong></div><div><small>手提行李</small><strong>合計 10 kg</strong></div><div><small>機上餐</small><strong>團票包含</strong></div><div><small>領隊小費</small><strong>NT$300／人／天</strong></div>
         </div><p class="fineprint">20 kg 託運與 10 kg 手提為原行程資料；新版手冊未列本團確切行李額度，請以旅行社及航空公司通知為準。領隊小費五天共 NT$1,500／人。</p></div>
-        <div class="card" id="hotel-info"><span class="card-eyebrow">HOTELS</span><h2>四晚住宿飯店</h2><div id="confirmed-hotels"></div><p class="fineprint">依五福旅遊新版手冊；實際如有變動，以領隊通知為準。</p></div>
+        <div class="card" id="guide-contact"><span class="card-eyebrow">TOUR GUIDE CONTACT</span><h2>領隊聯絡電話</h2><p class="fineprint">請由旅行社手冊輸入領隊電話；僅儲存在目前瀏覽器，不上傳、不與其他裝置同步。</p><label for="guide-phone">電話（含國碼）</label><input id="guide-phone" type="tel" autocomplete="off" placeholder="+886…" style="width:100%;box-sizing:border-box"><div class="shopping-links"><button class="primary" id="guide-save" type="button">儲存電話</button><button class="outline-link" id="guide-clear" type="button">清除</button><a class="outline-link" id="guide-dial" hidden>撥打領隊電話</a></div><p class="fineprint" id="guide-status" role="status"></p></div><div class="card" id="hotel-info"><span class="card-eyebrow">HOTELS</span><h2>四晚住宿飯店</h2><div id="confirmed-hotels"></div><p class="fineprint">依五福旅遊新版手冊；實際如有變動，以領隊通知為準。</p></div>
         <div class="card"><h2>緊急資訊與相簿</h2><div class="pending"><span>日本警察</span><a href="tel:110">110</a></div><div class="pending"><span>日本救護／消防</span><a href="tel:119">119</a></div><div class="pending"><span>Google Drive 家庭相簿</span><strong>連結待設定</strong></div><p class="fineprint">護照號碼、密碼與完整保單資訊不放入公開網站。</p></div>
       <div class="card" id="weather-overview"><span class="card-eyebrow">WEATHER ALONG THE ROUTE</span><h2>沿途城市天氣總覽</h2><p class="fineprint">依旅遊日次顯示各地最高／最低溫、天氣狀況、降水機率及預估降雨與降雪量。資料來自 Open-Meteo；超出預報範圍或未取得資料時不顯示推測數字。</p><div id="weather-overview-list"></div><a class="outline-link" href="https://www.jma.go.jp/bosai/map.html#7/42.848/142.729/&amp;contents=forecast" target="_blank" rel="noopener noreferrer">日本氣象廳北海道預報地圖 ↗</a></div><div class="card" id="weather-source"><details><summary>天氣資料來源</summary><p class="fineprint">預報為模型估算，降雪量為預估新雪厚度，降水機率包含雨雪。資料經本站整理及翻譯。</p><p class="fineprint"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p></details></div><div class="card" id="offline-guide"><span class="card-eyebrow">OFFLINE TRAVEL</span><h2>離線旅遊手冊</h2><p id="offline-status" role="status">正在檢查離線快取…</p><p>首次連網並確認快取完成後，五天行程、歷史故事、購物資料、日語卡片、時區及手動換算可離線使用。iPhone 可由 Safari 分享 → 加入主畫面。</p><p class="fineprint">即時匯率、天氣更新、地圖及翻譯仍需連線；已取得的天氣預報可離線查閱。瀏覽器清除資料或系統回收快取後，須重新連網下載。更新請使用首頁右上角版本按鈕。</p></div>
       </section>

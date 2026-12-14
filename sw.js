@@ -1,6 +1,6 @@
-/* 北海道旅遊 V1.5.2：範圍限定 cr-travel，僅處理同源站內資產。 */
-const VERSION='V1.5.2';
-const CACHE='cr-travel:offline:v152';
+/* 北海道旅遊 V1.5.3：範圍限定 cr-travel，僅處理同源站內資產。 */
+const VERSION='V1.5.3';
+const CACHE='cr-travel:offline:v153';
 const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./assets/app-icon.svg","./PROJECT_SPEC.md"];
 const SCOPE=self.registration.scope;
 const urls=new Set(ASSETS.map(p=>new URL(p,SCOPE).href));
